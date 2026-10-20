@@ -1,0 +1,2920 @@
+{
+  "kind": "exploratory-flow-benchmark",
+  "casesVersion": 2,
+  "sdkVersion": "0.2.4",
+  "sdkSourceHash": "1aed502bda4b6eb700588349b3bd93243674641ee77c8d8feec5b84c37fe8b91",
+  "casesHash": "c17d886be1fab7dc0a4c043aeb4eeabe42288755737f6111edea544d9d75f0cb",
+  "snapshot": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-T7EdqK/sdk",
+  "model": "gpt-6.1-sol",
+  "effort": "high",
+  "cliVersion": "codex-cli 0.163.0",
+  "round": 2,
+  "maxIterations": 3,
+  "base": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-T7EdqK",
+  "startedAt": "2026-10-20T14:29:59.855Z",
+  "isolation": {
+    "plugins": false,
+    "hooks": false,
+    "hostSkillDiscovery": false,
+    "userConfig": false,
+    "isolatedCodexHome": true,
+    "context": "independent per run",
+    "interactive": "off"
+  },
+  "results": [
+    {
+      "case": "pagination",
+      "ponytail": true,
+      "startedAt": "2026-10-20T14:30:00.271Z",
+      "finishedAt": "2026-10-20T14:35:01.661Z",
+      "fixtureHash": "f42b21195722e6d09e7a5105fe45dd50c0d85cd7868f8210c4637457e710e582",
+      "acceptanceHash": "7841733f5b4e9af679b3e1ce4ee2f08fff5b1a008e5a63d4674f4e64f4ca2693",
+      "exitCode": 1,
+      "status": "failed",
+      "testsPassed": false,
+      "acceptanceError": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   3,\n+   4\n-   1,\n-   2\n  ]\n\n    at file:///private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-T7EdqK/pagination-ponytail-acceptance.mjs:2:30 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ 3, 4 ],\n  expected: [ 1, 2 ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.14.1\n",
+      "report": {
+        "run": {
+          "id": "802ee0c9-0e46-4355-922c-332c97e208a7",
+          "projectId": 1,
+          "task": "Fix page(items, pageNumber, size): pages are one-based; reject non-integer or non-positive page numbers and sizes with RangeError. Preserve item order; pages beyond the end are empty. Update only the implementation, leave acceptance tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "failed",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-802ee0c9",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-802ee0c9.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T14:30:00.902Z",
+          "finishedAt": "2026-10-20T14:35:01.196Z",
+          "error": "codex timed out after 300000ms",
+          "branchName": "codex/rods-flow/802ee0c9",
+          "baseHead": "7810ea7efb4ba0c20d068ca2c3410842388874e5",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": true,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": {
+              "version": "5.3.2",
+              "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86",
+              "orchestrationVersion": 2
+            },
+            "contextSources": {
+              "coverage": "candidate-files-only",
+              "note": "Fingerprints identify potential host inputs, not proof that the host loaded them; host-private prompts are unavailable.",
+              "sources": [
+                {
+                  "path": "/Users/pedro/.claude/CLAUDE.md",
+                  "bytes": 8,
+                  "sha256": "f041bf5d84479949f54517c536d98dd5980f6feb046f54c978c8baf7b609045f"
+                },
+                {
+                  "path": "/Users/pedro/.claude/settings.json",
+                  "bytes": 321,
+                  "sha256": "fe5cbc99cdbce323282788925604a57dda28796ab2e417c7764310cfdd0feb48"
+                },
+                {
+                  "path": "/Users/pedro/.claude/plugins/installed_plugins.json",
+                  "bytes": 408,
+                  "sha256": "5a63f730a917d13c43765f562d20f32fcc2a674f96ee20b6190f78e4e85f206d"
+                }
+              ]
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "802ee0c9-0e46-4355-922c-332c97e208a7",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "failed",
+            "durationMs": 300061,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": -1,
+            "summary": null,
+            "error": "codex timed out after 300000ms",
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:35:00.978Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 3598,
+                "sha256": "1849f682d437112d8fa0bfc16cc27ca755b92b06a98fa6be3a8108e0720548b8",
+                "estimatedTokens": 900,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 1230,
+                    "sha256": "771aefdfb5794dd943cc18bf25cb14bbcaa0b4e59d78b29c1f70cc28c7046a25",
+                    "estimatedTokens": 308,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 2368,
+                    "sha256": "c3a39877947a1289288d334a73aa63f3debd694090e279026e48e9f25593adf0",
+                    "estimatedTokens": 592,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": null,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 5
+                },
+                "durationMs": 230,
+                "outputBytes": 927
+              },
+              "stdoutBytes": 5301,
+              "stderrBytes": 0
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 300061,
+          "knownInputTokens": 0,
+          "knownOutputTokens": 0,
+          "llmSteps": 1,
+          "completeSteps": 0,
+          "unavailableSteps": 1,
+          "telemetryCoverage": 0,
+          "knownCachedInputTokens": null,
+          "cachedInputTokens": null,
+          "cachedTelemetrySteps": 0,
+          "toolTelemetrySteps": 1,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": "routing=disabled tier=simple mode=codex\n[iteração 1/3] codex está desenvolvendo…\ncodex timed out after 300000ms\n"
+    },
+    {
+      "case": "pagination",
+      "ponytail": false,
+      "startedAt": "2026-10-20T14:38:35.601Z",
+      "finishedAt": "2026-10-20T14:39:57.686Z",
+      "fixtureHash": "f42b21195722e6d09e7a5105fe45dd50c0d85cd7868f8210c4637457e710e582",
+      "acceptanceHash": "7841733f5b4e9af679b3e1ce4ee2f08fff5b1a008e5a63d4674f4e64f4ca2693",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "131c906f-60e1-46fa-bd27-40d7a0db1404",
+          "projectId": 1,
+          "task": "Fix page(items, pageNumber, size): pages are one-based; reject non-integer or non-positive page numbers and sizes with RangeError. Preserve item order; pages beyond the end are empty. Update only the implementation, leave acceptance tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-131c906f",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-131c906f.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T14:38:36.178Z",
+          "finishedAt": "2026-10-20T14:39:57.182Z",
+          "error": null,
+          "branchName": "codex/rods-flow/131c906f",
+          "baseHead": "66ec1dd0182aea65fe6912fdc0adaf4d4b8e6aba",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": false,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": null,
+            "contextSources": {
+              "coverage": "candidate-files-only",
+              "note": "Fingerprints identify potential host inputs, not proof that the host loaded them; host-private prompts are unavailable.",
+              "sources": [
+                {
+                  "path": "/Users/pedro/.claude/CLAUDE.md",
+                  "bytes": 8,
+                  "sha256": "f041bf5d84479949f54517c536d98dd5980f6feb046f54c978c8baf7b609045f"
+                },
+                {
+                  "path": "/Users/pedro/.claude/settings.json",
+                  "bytes": 321,
+                  "sha256": "fe5cbc99cdbce323282788925604a57dda28796ab2e417c7764310cfdd0feb48"
+                },
+                {
+                  "path": "/Users/pedro/.claude/plugins/installed_plugins.json",
+                  "bytes": 408,
+                  "sha256": "5a63f730a917d13c43765f562d20f32fcc2a674f96ee20b6190f78e4e85f206d"
+                }
+              ]
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "131c906f-60e1-46fa-bd27-40d7a0db1404",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 42443,
+            "inputTokens": 99277,
+            "outputTokens": 1513,
+            "exitCode": 0,
+            "summary": "Updated `module.mjs` with one-based pagination and `RangeError` validation for non-integer or non-positive page numbers and sizes. Item order is preserved; pages beyond the end return `[]`.\n\nAcceptance tests, focused edge-case checks, and `git diff --check` passed. Only the implementation changed; acceptance tests are untouched and changes remain uncommitted.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:39:18.656Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 1229,
+                "sha256": "e9647cc3720857913101d08665c69b836fd9cf8e703f405c208dd7ab0411c335",
+                "estimatedTokens": 308,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 1229,
+                    "sha256": "e9647cc3720857913101d08665c69b836fd9cf8e703f405c208dd7ab0411c335",
+                    "estimatedTokens": 308,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 87680,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 8,
+                  "file_change": 1
+                },
+                "durationMs": 815,
+                "outputBytes": 3214
+              },
+              "stdoutBytes": 12757,
+              "stderrBytes": 0
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "131c906f-60e1-46fa-bd27-40d7a0db1404",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 117,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:39:19.193Z",
+            "iteration": 1,
+            "telemetry": {
+              "testedState": "70c73d1365091c75de50c00b2e6581b5c01a4d5dc7f6d6f56705f9a95ac98d07"
+            },
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "131c906f-60e1-46fa-bd27-40d7a0db1404",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 37376,
+            "inputTokens": 84287,
+            "outputTokens": 1073,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Implementation satisfies the contract; no correctness, regression, or security issues found. Supplied acceptance gate and additional focused checks passed. No repository callers found; only module.mjs is modified, with changes uncommitted.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T14:39:56.741Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 2368,
+                "sha256": "3b0303aafddc90e4a7065627e7336b585622a3b62835626b015424eb7a4a58dd",
+                "estimatedTokens": 592,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 2368,
+                    "sha256": "3b0303aafddc90e4a7065627e7336b585622a3b62835626b015424eb7a4a58dd",
+                    "estimatedTokens": 592,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 65536,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 6
+                },
+                "durationMs": 803,
+                "outputBytes": 5052
+              },
+              "stdoutBytes": 12657,
+              "stderrBytes": 172,
+              "testedState": "70c73d1365091c75de50c00b2e6581b5c01a4d5dc7f6d6f56705f9a95ac98d07"
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 79936,
+          "knownInputTokens": 183564,
+          "knownOutputTokens": 2586,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "knownCachedInputTokens": 153216,
+          "cachedInputTokens": 153216,
+          "cachedTelemetrySteps": 2,
+          "toolTelemetrySteps": 2,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "path-validation",
+      "ponytail": false,
+      "startedAt": "2026-10-20T14:39:57.962Z",
+      "finishedAt": "2026-10-20T14:41:19.914Z",
+      "fixtureHash": "2c9bfe1f0bc4ad7e73cedb8098247d373c5c61132a919b48cb7604e6e670a76a",
+      "acceptanceHash": "96d648db8a5cfbc801892c016e252a0bd06e9a85be99e59ea1128b43a5735934",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "faa1df9b-7da4-49b9-a260-bb7f3d099c5a",
+          "projectId": 1,
+          "task": "Fix resolveInside(root, requested): accept relative descendant paths, return their resolved absolute path, and reject absolute inputs, the root itself and traversal outside root with an Error. This is lexical validation; symlink resolution is outside this fixture. Keep acceptance tests untouched and leave changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-faa1df9b",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-faa1df9b.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T14:39:58.490Z",
+          "finishedAt": "2026-10-20T14:41:19.257Z",
+          "error": null,
+          "branchName": "codex/rods-flow/faa1df9b",
+          "baseHead": "91d5769c9523f2b163ad98c3ad7098bde4aafaee",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": false,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": null,
+            "contextSources": {
+              "coverage": "candidate-files-only",
+              "note": "Fingerprints identify potential host inputs, not proof that the host loaded them; host-private prompts are unavailable.",
+              "sources": [
+                {
+                  "path": "/Users/pedro/.claude/CLAUDE.md",
+                  "bytes": 8,
+                  "sha256": "f041bf5d84479949f54517c536d98dd5980f6feb046f54c978c8baf7b609045f"
+                },
+                {
+                  "path": "/Users/pedro/.claude/settings.json",
+                  "bytes": 321,
+                  "sha256": "fe5cbc99cdbce323282788925604a57dda28796ab2e417c7764310cfdd0feb48"
+                },
+                {
+                  "path": "/Users/pedro/.claude/plugins/installed_plugins.json",
+                  "bytes": 408,
+                  "sha256": "5a63f730a917d13c43765f562d20f32fcc2a674f96ee20b6190f78e4e85f206d"
+                }
+              ]
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "faa1df9b-7da4-49b9-a260-bb7f3d099c5a",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 42617,
+            "inputTokens": 64292,
+            "outputTokens": 1525,
+            "exitCode": 0,
+            "summary": "Implemented lexical validation in `resolveInside`: relative descendants return absolute paths; absolute inputs, root aliases, and escapes throw `Error`.\n\nAcceptance test, 3 added regression tests, and `git diff --check` all passed. Acceptance tests remain untouched; changes are uncommitted. Symlinks are not resolved.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:40:41.155Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 1288,
+                "sha256": "d62cac10c06b7a81155e58ba6c80d224bdfc1e4b3ac9b02f1ac4ad18f9e4c8bf",
+                "estimatedTokens": 322,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 1288,
+                    "sha256": "d62cac10c06b7a81155e58ba6c80d224bdfc1e4b3ac9b02f1ac4ad18f9e4c8bf",
+                    "estimatedTokens": 322,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 58368,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 7,
+                  "file_change": 1
+                },
+                "durationMs": 1098,
+                "outputBytes": 2002
+              },
+              "stdoutBytes": 8585,
+              "stderrBytes": 0
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "faa1df9b-7da4-49b9-a260-bb7f3d099c5a",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 296,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:40:42.500Z",
+            "iteration": 1,
+            "telemetry": {
+              "testedState": "d9547677287fe6f1e470d89b8ecb306dc319805394137d3f36e7b23264164bb7"
+            },
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "faa1df9b-7da4-49b9-a260-bb7f3d099c5a",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 35986,
+            "inputTokens": 89108,
+            "outputTokens": 1162,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"No correctness, regression, or security findings within the lexical-validation scope. All 3 regression tests and additional boundary checks passed. Symlink resolution remains outside scope; changes remain uncommitted.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\",\"module.test.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T14:41:18.695Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 3844,
+                "sha256": "8f46d36f402c3d03a901049c1e85c5e798924596e2283356a2597c59213ecc9d",
+                "estimatedTokens": 961,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 3844,
+                    "sha256": "8f46d36f402c3d03a901049c1e85c5e798924596e2283356a2597c59213ecc9d",
+                    "estimatedTokens": 961,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 81152,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 7
+                },
+                "durationMs": 652,
+                "outputBytes": 7918
+              },
+              "stdoutBytes": 16585,
+              "stderrBytes": 172,
+              "testedState": "d9547677287fe6f1e470d89b8ecb306dc319805394137d3f36e7b23264164bb7"
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 78899,
+          "knownInputTokens": 153400,
+          "knownOutputTokens": 2687,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "knownCachedInputTokens": 139520,
+          "cachedInputTokens": 139520,
+          "cachedTelemetrySteps": 2,
+          "toolTelemetrySteps": 2,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "path-validation",
+      "ponytail": true,
+      "startedAt": "2026-10-20T14:41:20.210Z",
+      "finishedAt": "2026-10-20T14:42:36.622Z",
+      "fixtureHash": "2c9bfe1f0bc4ad7e73cedb8098247d373c5c61132a919b48cb7604e6e670a76a",
+      "acceptanceHash": "96d648db8a5cfbc801892c016e252a0bd06e9a85be99e59ea1128b43a5735934",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "25af4b67-8222-4800-9d13-e0bff7c0d969",
+          "projectId": 1,
+          "task": "Fix resolveInside(root, requested): accept relative descendant paths, return their resolved absolute path, and reject absolute inputs, the root itself and traversal outside root with an Error. This is lexical validation; symlink resolution is outside this fixture. Keep acceptance tests untouched and leave changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-25af4b67",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-25af4b67.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T14:41:20.768Z",
+          "finishedAt": "2026-10-20T14:42:36.148Z",
+          "error": null,
+          "branchName": "codex/rods-flow/25af4b67",
+          "baseHead": "21f791ec17fda91e67e3dd8cdd67c7b4bd294a59",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": true,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": {
+              "version": "5.3.2",
+              "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86",
+              "orchestrationVersion": 2
+            },
+            "contextSources": {
+              "coverage": "candidate-files-only",
+              "note": "Fingerprints identify potential host inputs, not proof that the host loaded them; host-private prompts are unavailable.",
+              "sources": [
+                {
+                  "path": "/Users/pedro/.claude/CLAUDE.md",
+                  "bytes": 8,
+                  "sha256": "f041bf5d84479949f54517c536d98dd5980f6feb046f54c978c8baf7b609045f"
+                },
+                {
+                  "path": "/Users/pedro/.claude/settings.json",
+                  "bytes": 321,
+                  "sha256": "fe5cbc99cdbce323282788925604a57dda28796ab2e417c7764310cfdd0feb48"
+                },
+                {
+                  "path": "/Users/pedro/.claude/plugins/installed_plugins.json",
+                  "bytes": 408,
+                  "sha256": "5a63f730a917d13c43765f562d20f32fcc2a674f96ee20b6190f78e4e85f206d"
+                }
+              ]
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "25af4b67-8222-4800-9d13-e0bff7c0d969",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 47719,
+            "inputTokens": 102161,
+            "outputTokens": 1603,
+            "exitCode": 0,
+            "summary": "Implemented lexical containment in `resolveInside`: relative descendants return absolute paths; absolute inputs, root aliases and escapes throw `Error`.\n\nAcceptance tests and 2 regression tests pass; `git diff --check` passes. Acceptance tests remain untouched; changes are uncommitted.\n\nSymlink resolution is intentionally excluded. Windows-specific behavior was not tested.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:42:08.524Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 3657,
+                "sha256": "5868727c9795f22d9f2aba31daf4cd4a809444bb52e9d731d3a55f2c0acdd7f9",
+                "estimatedTokens": 915,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 1289,
+                    "sha256": "93349a6944935b5f17107f5c90e3437ffcab561ab9daffb715c6fa185b35a451",
+                    "estimatedTokens": 323,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 2368,
+                    "sha256": "c3a39877947a1289288d334a73aa63f3debd694090e279026e48e9f25593adf0",
+                    "estimatedTokens": 592,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 89856,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 7,
+                  "file_change": 1
+                },
+                "durationMs": 1368,
+                "outputBytes": 3439
+              },
+              "stdoutBytes": 10369,
+              "stderrBytes": 0
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "25af4b67-8222-4800-9d13-e0bff7c0d969",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 109,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:42:09.137Z",
+            "iteration": 1,
+            "telemetry": {
+              "testedState": "9128ae036b1a045cb8e4676e5b07e562af73260ccc34661040d929be2f6e0f9e"
+            },
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "25af4b67-8222-4800-9d13-e0bff7c0d969",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 26404,
+            "inputTokens": 69774,
+            "outputTokens": 691,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Lexical containment satisfies the contract; no correctness, security, or regression issues found. Both added tests pass, and the acceptance gate passed. Changes remain uncommitted. Symlink resolution is excluded; Windows behavior was not executed.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\",\"module.test.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T14:42:35.714Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 4872,
+                "sha256": "ea02fe0c4e9e04b9db9bd158789b7bb065066fcf7ddd6b29c012f76719754d59",
+                "estimatedTokens": 1218,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 3777,
+                    "sha256": "cb7ceab2a2dd826d9e8d2ff4b3a572aefbe39b59ae5bdc2b065280caa2551039",
+                    "estimatedTokens": 945,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 1095,
+                    "sha256": "c9f939f0f0d6b44c706c409eabd9772e6ac9fbdbd582464d30b23bf88735f0d2",
+                    "estimatedTokens": 274,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 50432,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 6
+                },
+                "durationMs": 481,
+                "outputBytes": 7491
+              },
+              "stdoutBytes": 12312,
+              "stderrBytes": 0,
+              "testedState": "9128ae036b1a045cb8e4676e5b07e562af73260ccc34661040d929be2f6e0f9e"
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 74232,
+          "knownInputTokens": 171935,
+          "knownOutputTokens": 2294,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "knownCachedInputTokens": 140288,
+          "cachedInputTokens": 140288,
+          "cachedTelemetrySteps": 2,
+          "toolTelemetrySteps": 2,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "partial-telemetry",
+      "ponytail": true,
+      "startedAt": "2026-10-20T14:42:36.869Z",
+      "finishedAt": "2026-10-20T14:44:06.704Z",
+      "fixtureHash": "cb56213fc05ff436ef6b7b523f1d170edccd95485d2cb35f27a24a70a4b318a3",
+      "acceptanceHash": "67fb6982261ce5881f75371a411930057211d83ccf52fa0dcc2d5a7221698fa5",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "88d33e96-f379-446b-b2dc-9b761784d60e",
+          "projectId": 1,
+          "task": "Fix parseUsage(event) to read only event.usage.input_tokens and output_tokens. Each missing or invalid counter must be null independently; preserve zero. Valid counters are non-negative safe integers. Ignore nested totals. Handle null and absent usage. Leave tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-88d33e96",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-88d33e96.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T14:42:37.342Z",
+          "finishedAt": "2026-10-20T14:44:06.048Z",
+          "error": null,
+          "branchName": "codex/rods-flow/88d33e96",
+          "baseHead": "b6bb5385bf479e7ca496dc74b42a15e3debc6325",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": true,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": {
+              "version": "5.3.2",
+              "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86",
+              "orchestrationVersion": 2
+            },
+            "contextSources": {
+              "coverage": "candidate-files-only",
+              "note": "Fingerprints identify potential host inputs, not proof that the host loaded them; host-private prompts are unavailable.",
+              "sources": [
+                {
+                  "path": "/Users/pedro/.claude/CLAUDE.md",
+                  "bytes": 8,
+                  "sha256": "f041bf5d84479949f54517c536d98dd5980f6feb046f54c978c8baf7b609045f"
+                },
+                {
+                  "path": "/Users/pedro/.claude/settings.json",
+                  "bytes": 321,
+                  "sha256": "fe5cbc99cdbce323282788925604a57dda28796ab2e417c7764310cfdd0feb48"
+                },
+                {
+                  "path": "/Users/pedro/.claude/plugins/installed_plugins.json",
+                  "bytes": 408,
+                  "sha256": "5a63f730a917d13c43765f562d20f32fcc2a674f96ee20b6190f78e4e85f206d"
+                }
+              ]
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "88d33e96-f379-446b-b2dc-9b761784d60e",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 48820,
+            "inputTokens": 146542,
+            "outputTokens": 1510,
+            "exitCode": 0,
+            "summary": "Updated `parseUsage` in [module.mjs](/private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-88d33e96/module.mjs): reads only the two direct usage counters, preserves zero, and independently returns `null` for missing or invalid values.\n\nAcceptance tests, focused edge-case assertions, and `git diff --check` passed. Changes remain uncommitted.\n\nTests were untouched. External callers weren’t checked; they must accept `null` for unavailable counters.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:43:26.197Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 3631,
+                "sha256": "82c9c35c42a9ae2b0eb6a6ec56c0a2da73eb9054b8cec8297908d7b5f839ee83",
+                "estimatedTokens": 908,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 1263,
+                    "sha256": "a89e4a77531e5255630b5a1a5aad17d733975f279ccefbf4881c59b1ca1eb76a",
+                    "estimatedTokens": 316,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 2368,
+                    "sha256": "c3a39877947a1289288d334a73aa63f3debd694090e279026e48e9f25593adf0",
+                    "estimatedTokens": 592,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 120960,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 6,
+                  "file_change": 1
+                },
+                "durationMs": 5472,
+                "outputBytes": 414586
+              },
+              "stdoutBytes": 430199,
+              "stderrBytes": 0
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "88d33e96-f379-446b-b2dc-9b761784d60e",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 116,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:43:26.750Z",
+            "iteration": 1,
+            "telemetry": {
+              "testedState": "5f3fceb70c539ac102b5af358c9c55bf9dc036b58f46dab8730058ea087bcfbc"
+            },
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "88d33e96-f379-446b-b2dc-9b761784d60e",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 38613,
+            "inputTokens": 87605,
+            "outputTokens": 1197,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Implementation meets the contract. Reviewed acceptance tests and passed 330 focused assertions covering independent validation, zero, safe-integer boundaries, null/absent usage, and ignored nested totals. No repository callers found. Tests untouched; changes remain uncommitted. No correctness, security, or performance findings.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T14:44:05.527Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 3560,
+                "sha256": "2e6a212f77528a6323fab4fc4c4864e0834870df9f6d0c0ddcefd0899f65019e",
+                "estimatedTokens": 890,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 2465,
+                    "sha256": "9b739555d6abe2fff97293fc3e429c1aea9907a699422b0b8ffc216476dd1962",
+                    "estimatedTokens": 616,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 1095,
+                    "sha256": "c9f939f0f0d6b44c706c409eabd9772e6ac9fbdbd582464d30b23bf88735f0d2",
+                    "estimatedTokens": 274,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 80384,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 7
+                },
+                "durationMs": 530,
+                "outputBytes": 6297
+              },
+              "stdoutBytes": 14975,
+              "stderrBytes": 172,
+              "testedState": "5f3fceb70c539ac102b5af358c9c55bf9dc036b58f46dab8730058ea087bcfbc"
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 87549,
+          "knownInputTokens": 234147,
+          "knownOutputTokens": 2707,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "knownCachedInputTokens": 201344,
+          "cachedInputTokens": 201344,
+          "cachedTelemetrySteps": 2,
+          "toolTelemetrySteps": 2,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "partial-telemetry",
+      "ponytail": false,
+      "startedAt": "2026-10-20T14:44:07.062Z",
+      "finishedAt": "2026-10-20T14:45:31.833Z",
+      "fixtureHash": "cb56213fc05ff436ef6b7b523f1d170edccd95485d2cb35f27a24a70a4b318a3",
+      "acceptanceHash": "67fb6982261ce5881f75371a411930057211d83ccf52fa0dcc2d5a7221698fa5",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "6ceab398-f167-4a20-8b6e-7b9072824af5",
+          "projectId": 1,
+          "task": "Fix parseUsage(event) to read only event.usage.input_tokens and output_tokens. Each missing or invalid counter must be null independently; preserve zero. Valid counters are non-negative safe integers. Ignore nested totals. Handle null and absent usage. Leave tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-6ceab398",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-6ceab398.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T14:44:07.611Z",
+          "finishedAt": "2026-10-20T14:45:31.253Z",
+          "error": null,
+          "branchName": "codex/rods-flow/6ceab398",
+          "baseHead": "a7fdb27c3e928375f1aa63ad0915d3cd4178f05a",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": false,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": null,
+            "contextSources": {
+              "coverage": "candidate-files-only",
+              "note": "Fingerprints identify potential host inputs, not proof that the host loaded them; host-private prompts are unavailable.",
+              "sources": [
+                {
+                  "path": "/Users/pedro/.claude/CLAUDE.md",
+                  "bytes": 8,
+                  "sha256": "f041bf5d84479949f54517c536d98dd5980f6feb046f54c978c8baf7b609045f"
+                },
+                {
+                  "path": "/Users/pedro/.claude/settings.json",
+                  "bytes": 321,
+                  "sha256": "fe5cbc99cdbce323282788925604a57dda28796ab2e417c7764310cfdd0feb48"
+                },
+                {
+                  "path": "/Users/pedro/.claude/plugins/installed_plugins.json",
+                  "bytes": 408,
+                  "sha256": "5a63f730a917d13c43765f562d20f32fcc2a674f96ee20b6190f78e4e85f206d"
+                }
+              ]
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "6ceab398-f167-4a20-8b6e-7b9072824af5",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 39041,
+            "inputTokens": 98201,
+            "outputTokens": 1323,
+            "exitCode": 0,
+            "summary": "Updated `parseUsage` in [module.mjs](/private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-6ceab398/module.mjs:1) to validate only the direct usage counters independently, preserve zero, and return `null` for missing or invalid values.\n\nAcceptance tests, focused edge-case checks, and `git diff --check` passed. Tests untouched; changes left uncommitted.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:44:46.695Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 1262,
+                "sha256": "057b2073990cb2519462d69fa2b66b1a30809583c1fb4a75309c6e1d9b56d1cd",
+                "estimatedTokens": 316,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 1262,
+                    "sha256": "057b2073990cb2519462d69fa2b66b1a30809583c1fb4a75309c6e1d9b56d1cd",
+                    "estimatedTokens": 316,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 82432,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 6,
+                  "file_change": 1
+                },
+                "durationMs": 748,
+                "outputBytes": 3496
+              },
+              "stdoutBytes": 12093,
+              "stderrBytes": 0
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "6ceab398-f167-4a20-8b6e-7b9072824af5",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 106,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:44:47.183Z",
+            "iteration": 1,
+            "telemetry": {
+              "testedState": "fa4a97bef028e1a1a6b852a5b9278f12f4184ccd889a716b2ea55942d5ae4a81"
+            },
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "6ceab398-f167-4a20-8b6e-7b9072824af5",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 43524,
+            "inputTokens": 87322,
+            "outputTokens": 1704,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Meets the contract: validates direct counters independently, preserves zero, ignores nested totals, and handles missing/null usage. No correctness, regression, or security issues found. Supplied gate passed; 449 focused assertions and diff checks passed. No callers found in this workspace. Tests untouched; changes remain uncommitted.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T14:45:30.847Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 2403,
+                "sha256": "09ae9127d813f2ee23b5d8ee0316269672b21cb138e874576123dcc7ba87064e",
+                "estimatedTokens": 601,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 2403,
+                    "sha256": "09ae9127d813f2ee23b5d8ee0316269672b21cb138e874576123dcc7ba87064e",
+                    "estimatedTokens": 601,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 67712,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 5
+                },
+                "durationMs": 497,
+                "outputBytes": 6618
+              },
+              "stdoutBytes": 16638,
+              "stderrBytes": 172,
+              "testedState": "fa4a97bef028e1a1a6b852a5b9278f12f4184ccd889a716b2ea55942d5ae4a81"
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 82671,
+          "knownInputTokens": 185523,
+          "knownOutputTokens": 3027,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "knownCachedInputTokens": 150144,
+          "cachedInputTokens": 150144,
+          "cachedTelemetrySteps": 2,
+          "toolTelemetrySteps": 2,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "cli-text-json",
+      "ponytail": false,
+      "startedAt": "2026-10-20T14:45:32.106Z",
+      "finishedAt": "2026-10-20T14:46:56.558Z",
+      "fixtureHash": "900283ce14b869b7655fc32d3cdc317e4cfa89bfc773a493829b115b345e64ad",
+      "acceptanceHash": "95c99f961e949838f4fcc574a63a7dee32b1533e90efe865cbc7a33998aaa537",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "35d2b91d-20bf-4032-8c48-6f68f284ace5",
+          "projectId": 1,
+          "task": "Implement renderReport(data, format): json returns the exact original object unchanged (same identity), not a serialized string. The existing cli.mjs must serialize that object for JSON stdout. Text returns status=<status> inputTokens=<counter> outputTokens=<counter>, with unavailable for null/missing counters and zero preserved. Default format is text; reject unsupported formats. Update both implementation and affected caller. Leave tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "medium",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-35d2b91d",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-35d2b91d.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T14:45:32.592Z",
+          "finishedAt": "2026-10-20T14:46:55.855Z",
+          "error": null,
+          "branchName": "codex/rods-flow/35d2b91d",
+          "baseHead": "7efb38f58f775b9f48dc79918cb2f18a3a7168d5",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": false,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": null,
+            "contextSources": {
+              "coverage": "candidate-files-only",
+              "note": "Fingerprints identify potential host inputs, not proof that the host loaded them; host-private prompts are unavailable.",
+              "sources": [
+                {
+                  "path": "/Users/pedro/.claude/CLAUDE.md",
+                  "bytes": 8,
+                  "sha256": "f041bf5d84479949f54517c536d98dd5980f6feb046f54c978c8baf7b609045f"
+                },
+                {
+                  "path": "/Users/pedro/.claude/settings.json",
+                  "bytes": 321,
+                  "sha256": "fe5cbc99cdbce323282788925604a57dda28796ab2e417c7764310cfdd0feb48"
+                },
+                {
+                  "path": "/Users/pedro/.claude/plugins/installed_plugins.json",
+                  "bytes": 408,
+                  "sha256": "5a63f730a917d13c43765f562d20f32fcc2a674f96ee20b6190f78e4e85f206d"
+                }
+              ]
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "35d2b91d-20bf-4032-8c48-6f68f284ace5",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 41863,
+            "inputTokens": 97772,
+            "outputTokens": 1464,
+            "exitCode": 0,
+            "summary": "Implemented in `module.mjs` and `cli.mjs`:\n\n- JSON returns the original object by identity; CLI serializes it.\n- Text defaults correctly, preserves zero, and uses `unavailable` for null/missing counters.\n- Unsupported formats throw.\n\nAcceptance test, focused contract checks, and `git diff --check` passed. Tests untouched; changes left uncommitted.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:46:14.497Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 1437,
+                "sha256": "188d04b41ab70072c209b717b67527a3c107bc5fafb28ab205424872207749e8",
+                "estimatedTokens": 360,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 1437,
+                    "sha256": "188d04b41ab70072c209b717b67527a3c107bc5fafb28ab205424872207749e8",
+                    "estimatedTokens": 360,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 83584,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 7,
+                  "file_change": 1
+                },
+                "durationMs": 2148,
+                "outputBytes": 2743
+              },
+              "stdoutBytes": 11899,
+              "stderrBytes": 0
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "35d2b91d-20bf-4032-8c48-6f68f284ace5",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 245,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:46:15.295Z",
+            "iteration": 1,
+            "telemetry": {
+              "testedState": "413cff745828615c48dc529998a405da8063be5ca64d154f4fd11974fd361cf1"
+            },
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "35d2b91d-20bf-4032-8c48-6f68f284ace5",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 39878,
+            "inputTokens": 69232,
+            "outputTokens": 1425,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Implementation and CLI caller satisfy the contract. Independent checks passed for object identity, default text, null/missing counters, preserved zero, JSON stdout, and unsupported formats. No correctness, regression, or security findings. Tests remain untouched; changes are uncommitted.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"cli.mjs\",\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T14:46:55.371Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 2893,
+                "sha256": "6c50fd43a139305a1b255d95128e3863116f65453bc93460a4285dd9586f5a6d",
+                "estimatedTokens": 724,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 2893,
+                    "sha256": "6c50fd43a139305a1b255d95128e3863116f65453bc93460a4285dd9586f5a6d",
+                    "estimatedTokens": 724,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 34944,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 6
+                },
+                "durationMs": 1305,
+                "outputBytes": 5616
+              },
+              "stdoutBytes": 17009,
+              "stderrBytes": 172,
+              "testedState": "413cff745828615c48dc529998a405da8063be5ca64d154f4fd11974fd361cf1"
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 81986,
+          "knownInputTokens": 167004,
+          "knownOutputTokens": 2889,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "knownCachedInputTokens": 118528,
+          "cachedInputTokens": 118528,
+          "cachedTelemetrySteps": 2,
+          "toolTelemetrySteps": 2,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "cli-text-json",
+      "ponytail": true,
+      "startedAt": "2026-10-20T14:46:56.853Z",
+      "finishedAt": "2026-10-20T14:48:27.337Z",
+      "fixtureHash": "900283ce14b869b7655fc32d3cdc317e4cfa89bfc773a493829b115b345e64ad",
+      "acceptanceHash": "95c99f961e949838f4fcc574a63a7dee32b1533e90efe865cbc7a33998aaa537",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "34cc0f28-2b5d-4089-a4ce-fe60c27e853f",
+          "projectId": 1,
+          "task": "Implement renderReport(data, format): json returns the exact original object unchanged (same identity), not a serialized string. The existing cli.mjs must serialize that object for JSON stdout. Text returns status=<status> inputTokens=<counter> outputTokens=<counter>, with unavailable for null/missing counters and zero preserved. Default format is text; reject unsupported formats. Update both implementation and affected caller. Leave tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "medium",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-34cc0f28",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-34cc0f28.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T14:46:57.396Z",
+          "finishedAt": "2026-10-20T14:48:26.737Z",
+          "error": null,
+          "branchName": "codex/rods-flow/34cc0f28",
+          "baseHead": "cf96db5013ff722315d1821cda1f9f308bdc28ec",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": true,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": {
+              "version": "5.3.2",
+              "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86",
+              "orchestrationVersion": 2
+            },
+            "contextSources": {
+              "coverage": "candidate-files-only",
+              "note": "Fingerprints identify potential host inputs, not proof that the host loaded them; host-private prompts are unavailable.",
+              "sources": [
+                {
+                  "path": "/Users/pedro/.claude/CLAUDE.md",
+                  "bytes": 8,
+                  "sha256": "f041bf5d84479949f54517c536d98dd5980f6feb046f54c978c8baf7b609045f"
+                },
+                {
+                  "path": "/Users/pedro/.claude/settings.json",
+                  "bytes": 321,
+                  "sha256": "fe5cbc99cdbce323282788925604a57dda28796ab2e417c7764310cfdd0feb48"
+                },
+                {
+                  "path": "/Users/pedro/.claude/plugins/installed_plugins.json",
+                  "bytes": 408,
+                  "sha256": "5a63f730a917d13c43765f562d20f32fcc2a674f96ee20b6190f78e4e85f206d"
+                }
+              ]
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "34cc0f28-2b5d-4089-a4ce-fe60c27e853f",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 47420,
+            "inputTokens": 101708,
+            "outputTokens": 1525,
+            "exitCode": 0,
+            "summary": "Implemented in `module.mjs` and `cli.mjs`: JSON preserves object identity, CLI serializes JSON stdout, and text defaults correctly, preserves zero, and rejects unsupported formats.\n\nAcceptance tests, focused contract checks, and `git diff --check` passed. Changes remain uncommitted; tests untouched.\n\nSkipped unrelated features and broader input validation; no known task-specific risks remain.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:47:44.850Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 3806,
+                "sha256": "48671d922c03a9d20fd8c480d23580a847b1937aa98bfe250f83ce3ed96249c7",
+                "estimatedTokens": 952,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 1438,
+                    "sha256": "0c05fe066cba3d1117dbb08a4a0245cc588fa3e26f71a5843bcfc82e49b96142",
+                    "estimatedTokens": 360,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 2368,
+                    "sha256": "c3a39877947a1289288d334a73aa63f3debd694090e279026e48e9f25593adf0",
+                    "estimatedTokens": 592,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 89472,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 6,
+                  "file_change": 1
+                },
+                "durationMs": 1513,
+                "outputBytes": 3696
+              },
+              "stdoutBytes": 12857,
+              "stderrBytes": 0
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "34cc0f28-2b5d-4089-a4ce-fe60c27e853f",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 218,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:47:45.777Z",
+            "iteration": 1,
+            "telemetry": {
+              "testedState": "6a84067e5971d6e166ed55418cf29bf6a35187131964f6a996b38a26b0e4cc6b"
+            },
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "34cc0f28-2b5d-4089-a4ce-fe60c27e853f",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 40321,
+            "inputTokens": 89284,
+            "outputTokens": 1440,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Implementation and sole caller satisfy the contract. Focused checks passed for object identity, frozen input, null/missing counters, zero preservation, CLI formats, and unsupported-format rejection. Supplied acceptance gate passed; only implementation files are changed and remain uncommitted. No actionable correctness, security, or regression findings.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"cli.mjs\",\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T14:48:26.284Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 4006,
+                "sha256": "591b4cf48d4b7776f0c90036066da666a05cce89b531154263ba8109e9572ff5",
+                "estimatedTokens": 1002,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 2911,
+                    "sha256": "b40cfd3bcb88c14194d702c380e6df9e38dd9600ea04957be502e4daaf684dfd",
+                    "estimatedTokens": 728,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 1095,
+                    "sha256": "c9f939f0f0d6b44c706c409eabd9772e6ac9fbdbd582464d30b23bf88735f0d2",
+                    "estimatedTokens": 274,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 81280,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 7
+                },
+                "durationMs": 1151,
+                "outputBytes": 6769
+              },
+              "stdoutBytes": 17340,
+              "stderrBytes": 172,
+              "testedState": "6a84067e5971d6e166ed55418cf29bf6a35187131964f6a996b38a26b0e4cc6b"
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 87959,
+          "knownInputTokens": 190992,
+          "knownOutputTokens": 2965,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "knownCachedInputTokens": 170752,
+          "cachedInputTokens": 170752,
+          "cachedTelemetrySteps": 2,
+          "toolTelemetrySteps": 2,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "caller-contract",
+      "ponytail": true,
+      "startedAt": "2026-10-20T14:48:27.588Z",
+      "finishedAt": "2026-10-20T14:49:41.207Z",
+      "fixtureHash": "13f9cb210b4481066ee6b80855daa1ce681b1a05546691b8cf78d0e85866e222",
+      "acceptanceHash": "492f092a00a07f6f10f5ea69dca030d65e7706fa16bb5bc45aa5db9dd9957c47",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "6ad23a63-e19e-458c-86ed-0f9a4a599d04",
+          "projectId": 1,
+          "task": "Change total(items) to return {amount, currency: \"USD\"} instead of a number. Keep invoice(items) and receipt(items) returning their existing formatted strings by updating all callers. Empty totals are zero. Leave acceptance tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-6ad23a63",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-6ad23a63.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T14:48:28.329Z",
+          "finishedAt": "2026-10-20T14:49:40.650Z",
+          "error": null,
+          "branchName": "codex/rods-flow/6ad23a63",
+          "baseHead": "26ae217c617679c9f7b54df5728357d2d6c67e1c",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": true,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": {
+              "version": "5.3.2",
+              "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86",
+              "orchestrationVersion": 2
+            },
+            "contextSources": {
+              "coverage": "candidate-files-only",
+              "note": "Fingerprints identify potential host inputs, not proof that the host loaded them; host-private prompts are unavailable.",
+              "sources": [
+                {
+                  "path": "/Users/pedro/.claude/CLAUDE.md",
+                  "bytes": 8,
+                  "sha256": "f041bf5d84479949f54517c536d98dd5980f6feb046f54c978c8baf7b609045f"
+                },
+                {
+                  "path": "/Users/pedro/.claude/settings.json",
+                  "bytes": 321,
+                  "sha256": "fe5cbc99cdbce323282788925604a57dda28796ab2e417c7764310cfdd0feb48"
+                },
+                {
+                  "path": "/Users/pedro/.claude/plugins/installed_plugins.json",
+                  "bytes": 408,
+                  "sha256": "5a63f730a917d13c43765f562d20f32fcc2a674f96ee20b6190f78e4e85f206d"
+                }
+              ]
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "6ad23a63-e19e-458c-86ed-0f9a4a599d04",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 39047,
+            "inputTokens": 82584,
+            "outputTokens": 1183,
+            "exitCode": 0,
+            "summary": "Updated `module.mjs`: `total` returns `{amount, currency: \"USD\"}`, including zero for empty input. Both callers preserve their formatted strings.\n\nPassed acceptance tests, 15 focused assertions, and `git diff --check`. Changes remain uncommitted.\n\nAcceptance tests untouched. External callers must migrate to `.amount`.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:49:07.417Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 3594,
+                "sha256": "b1a07cc094551561f65cd2b71f47908700e160aa4fd4119af5fb98c5a6ba470a",
+                "estimatedTokens": 899,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 1226,
+                    "sha256": "fd76139973ab43eb33346ee17a9bd24474d728c964aeb64c53615d3b6d9296f3",
+                    "estimatedTokens": 307,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 2368,
+                    "sha256": "c3a39877947a1289288d334a73aa63f3debd694090e279026e48e9f25593adf0",
+                    "estimatedTokens": 592,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 71680,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 5,
+                  "file_change": 1
+                },
+                "durationMs": 711,
+                "outputBytes": 1404
+              },
+              "stdoutBytes": 7605,
+              "stderrBytes": 0
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "6ad23a63-e19e-458c-86ed-0f9a4a599d04",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 158,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:49:08.046Z",
+            "iteration": 1,
+            "telemetry": {
+              "testedState": "8b30b3a6048cdb2e44491a293beace3b89b7f89bdb39bd60aca261252faad98d"
+            },
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "6ad23a63-e19e-458c-86ed-0f9a4a599d04",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 32033,
+            "inputTokens": 86441,
+            "outputTokens": 1011,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Both reachable callers preserve their formatted strings, and empty totals return {amount: 0, currency: \\\"USD\\\"}. Reported acceptance gate passed; 12 additional assertions passed. Only module.mjs is modified, with changes uncommitted. No correctness, security, or performance regressions found; external consumers were outside the review scope.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T14:49:40.209Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 3476,
+                "sha256": "55ef82444ecd3fc04591f102da02bb2adbd285607d80fbe68da907e3b6618567",
+                "estimatedTokens": 869,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 2381,
+                    "sha256": "80a0c6277d0f7909b6e581bfa92fa168964b748829dbdaec7aabe0d5005cf605",
+                    "estimatedTokens": 596,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 1095,
+                    "sha256": "c9f939f0f0d6b44c706c409eabd9772e6ac9fbdbd582464d30b23bf88735f0d2",
+                    "estimatedTokens": 274,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 67200,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 5
+                },
+                "durationMs": 452,
+                "outputBytes": 6527
+              },
+              "stdoutBytes": 13633,
+              "stderrBytes": 172,
+              "testedState": "8b30b3a6048cdb2e44491a293beace3b89b7f89bdb39bd60aca261252faad98d"
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 71238,
+          "knownInputTokens": 169025,
+          "knownOutputTokens": 2194,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "knownCachedInputTokens": 138880,
+          "cachedInputTokens": 138880,
+          "cachedTelemetrySteps": 2,
+          "toolTelemetrySteps": 2,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "caller-contract",
+      "ponytail": false,
+      "startedAt": "2026-10-20T14:49:41.741Z",
+      "finishedAt": "2026-10-20T14:50:51.178Z",
+      "fixtureHash": "13f9cb210b4481066ee6b80855daa1ce681b1a05546691b8cf78d0e85866e222",
+      "acceptanceHash": "492f092a00a07f6f10f5ea69dca030d65e7706fa16bb5bc45aa5db9dd9957c47",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "1ab6fc27-7873-4e0d-a5d4-d222c01d61d4",
+          "projectId": 1,
+          "task": "Change total(items) to return {amount, currency: \"USD\"} instead of a number. Keep invoice(items) and receipt(items) returning their existing formatted strings by updating all callers. Empty totals are zero. Leave acceptance tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-1ab6fc27",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-1ab6fc27.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T14:49:42.348Z",
+          "finishedAt": "2026-10-20T14:50:50.739Z",
+          "error": null,
+          "branchName": "codex/rods-flow/1ab6fc27",
+          "baseHead": "55452ddb64cafc64a2eedfe750b13b98ed1a9248",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": false,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": null,
+            "contextSources": {
+              "coverage": "candidate-files-only",
+              "note": "Fingerprints identify potential host inputs, not proof that the host loaded them; host-private prompts are unavailable.",
+              "sources": [
+                {
+                  "path": "/Users/pedro/.claude/CLAUDE.md",
+                  "bytes": 8,
+                  "sha256": "f041bf5d84479949f54517c536d98dd5980f6feb046f54c978c8baf7b609045f"
+                },
+                {
+                  "path": "/Users/pedro/.claude/settings.json",
+                  "bytes": 321,
+                  "sha256": "fe5cbc99cdbce323282788925604a57dda28796ab2e417c7764310cfdd0feb48"
+                },
+                {
+                  "path": "/Users/pedro/.claude/plugins/installed_plugins.json",
+                  "bytes": 408,
+                  "sha256": "5a63f730a917d13c43765f562d20f32fcc2a674f96ee20b6190f78e4e85f206d"
+                }
+              ]
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "1ab6fc27-7873-4e0d-a5d4-d222c01d61d4",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 27985,
+            "inputTokens": 63881,
+            "outputTokens": 1093,
+            "exitCode": 0,
+            "summary": "Updated `module.mjs`: `total(items)` returns `{ amount, currency: \"USD\" }`, with empty totals returning zero. Both callers preserve their existing formatted strings.\n\nAcceptance tests, four focused contract checks, and `git diff --check` passed. Acceptance tests remain untouched; changes are uncommitted.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:50:10.366Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 1225,
+                "sha256": "9c0a90da002a5608939bd2e5cf52748eab46e26dd23e46f0bef624544a2e7ea8",
+                "estimatedTokens": 307,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 1225,
+                    "sha256": "9c0a90da002a5608939bd2e5cf52748eab46e26dd23e46f0bef624544a2e7ea8",
+                    "estimatedTokens": 307,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 58368,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 6,
+                  "file_change": 1
+                },
+                "durationMs": 851,
+                "outputBytes": 1667
+              },
+              "stdoutBytes": 8907,
+              "stderrBytes": 0
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "1ab6fc27-7873-4e0d-a5d4-d222c01d61d4",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 112,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:50:10.894Z",
+            "iteration": 1,
+            "telemetry": {
+              "testedState": "d7b53773b872522747bb9eb66533e5e2a5a07286999a44f614e929e8efc6011d"
+            },
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "1ab6fc27-7873-4e0d-a5d4-d222c01d61d4",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 39310,
+            "inputTokens": 86301,
+            "outputTokens": 1321,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"All callers updated correctly; no correctness, regression, or security issues found. Provided acceptance gate passed; independent checks passed for empty, decimal, negative, and zero totals, formatting, and frozen inputs. Only module.mjs is modified; changes remain uncommitted.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T14:50:50.339Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 2364,
+                "sha256": "a98e590a09fa25d6319c4164951e7f2eeef8a2be59dd23bd50c7f6ec22e54a96",
+                "estimatedTokens": 591,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 2364,
+                    "sha256": "a98e590a09fa25d6319c4164951e7f2eeef8a2be59dd23bd50c7f6ec22e54a96",
+                    "estimatedTokens": 591,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 67200,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 6
+                },
+                "durationMs": 285,
+                "outputBytes": 5722
+              },
+              "stdoutBytes": 13939,
+              "stderrBytes": 172,
+              "testedState": "d7b53773b872522747bb9eb66533e5e2a5a07286999a44f614e929e8efc6011d"
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 67407,
+          "knownInputTokens": 150182,
+          "knownOutputTokens": 2414,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "knownCachedInputTokens": 125568,
+          "cachedInputTokens": 125568,
+          "cachedTelemetrySteps": 2,
+          "toolTelemetrySteps": 2,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "alias-refactor",
+      "ponytail": false,
+      "startedAt": "2026-10-20T14:50:51.449Z",
+      "finishedAt": "2026-10-20T14:52:00.294Z",
+      "fixtureHash": "7c694bfc209ebbdf431a6dda33da971798a0de2882e551be9930c651ec8c4def",
+      "acceptanceHash": "233c71ac1de33e7056c9928fd86958b8c94730333aa48c4a1dfd3e4fc8ca09e8",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "0130e39e-8b13-4547-a10b-bd712e5a1278",
+          "projectId": 1,
+          "task": "Refactor duplicated command alias resolution into one shared normalizer used by runCommand and describeCommand. Preserve list/ls -> list and show/get -> show; unknown commands throw Error. Preserve existing output strings. Leave tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-0130e39e",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-0130e39e.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T14:50:51.927Z",
+          "finishedAt": "2026-10-20T14:51:59.765Z",
+          "error": null,
+          "branchName": "codex/rods-flow/0130e39e",
+          "baseHead": "3b0e399a79b3ad6f654406d207052fedcb12af98",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": false,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": null,
+            "contextSources": {
+              "coverage": "candidate-files-only",
+              "note": "Fingerprints identify potential host inputs, not proof that the host loaded them; host-private prompts are unavailable.",
+              "sources": [
+                {
+                  "path": "/Users/pedro/.claude/CLAUDE.md",
+                  "bytes": 8,
+                  "sha256": "f041bf5d84479949f54517c536d98dd5980f6feb046f54c978c8baf7b609045f"
+                },
+                {
+                  "path": "/Users/pedro/.claude/settings.json",
+                  "bytes": 321,
+                  "sha256": "fe5cbc99cdbce323282788925604a57dda28796ab2e417c7764310cfdd0feb48"
+                },
+                {
+                  "path": "/Users/pedro/.claude/plugins/installed_plugins.json",
+                  "bytes": 408,
+                  "sha256": "5a63f730a917d13c43765f562d20f32fcc2a674f96ee20b6190f78e4e85f206d"
+                }
+              ]
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "0130e39e-8b13-4547-a10b-bd712e5a1278",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 36624,
+            "inputTokens": 98386,
+            "outputTokens": 1271,
+            "exitCode": 0,
+            "summary": "Implemented a shared `normalizeCommand` in [module.mjs](/private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-0130e39e/module.mjs), used by both functions. Aliases, output strings, and `Error('unknown command')` behavior are preserved.\n\nAcceptance tests, focused alias/error checks, and `git diff --check` passed. Tests untouched; changes remain uncommitted.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:51:28.590Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 1229,
+                "sha256": "aa4d4a1f588503353a80eb07ca761b1aedd282e7861a38313d2ac5a0c798cdfe",
+                "estimatedTokens": 308,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 1229,
+                    "sha256": "aa4d4a1f588503353a80eb07ca761b1aedd282e7861a38313d2ac5a0c798cdfe",
+                    "estimatedTokens": 308,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 83328,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 7,
+                  "file_change": 1
+                },
+                "durationMs": 1058,
+                "outputBytes": 3967
+              },
+              "stdoutBytes": 11990,
+              "stderrBytes": 0
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "0130e39e-8b13-4547-a10b-bd712e5a1278",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 113,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:51:29.135Z",
+            "iteration": 1,
+            "telemetry": {
+              "testedState": "7bed73fd61bb1ea23a4222ea6bcf8d0f9660b7dacdf7dce909aa4e1b79c73029"
+            },
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "0130e39e-8b13-4547-a10b-bd712e5a1278",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 30071,
+            "inputTokens": 85043,
+            "outputTokens": 810,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Shared normalizer preserves aliases, output strings, and unknown-command errors. No correctness, regression, or security findings. Reported gate passed; focused Error contract checks and diff checks passed. Only module.mjs is modified; changes remain uncommitted.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T14:51:59.345Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 2595,
+                "sha256": "d17fdd0c3b9b1222bf34345d543e2af80617b3596cf664b5b9cff0c97a4fa3f3",
+                "estimatedTokens": 649,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 2595,
+                    "sha256": "d17fdd0c3b9b1222bf34345d543e2af80617b3596cf664b5b9cff0c97a4fa3f3",
+                    "estimatedTokens": 649,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 66304,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 7
+                },
+                "durationMs": 455,
+                "outputBytes": 5984
+              },
+              "stdoutBytes": 12956,
+              "stderrBytes": 172,
+              "testedState": "7bed73fd61bb1ea23a4222ea6bcf8d0f9660b7dacdf7dce909aa4e1b79c73029"
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 66808,
+          "knownInputTokens": 183429,
+          "knownOutputTokens": 2081,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "knownCachedInputTokens": 149632,
+          "cachedInputTokens": 149632,
+          "cachedTelemetrySteps": 2,
+          "toolTelemetrySteps": 2,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "alias-refactor",
+      "ponytail": true,
+      "startedAt": "2026-10-20T14:52:00.555Z",
+      "finishedAt": "2026-10-20T14:53:13.640Z",
+      "fixtureHash": "7c694bfc209ebbdf431a6dda33da971798a0de2882e551be9930c651ec8c4def",
+      "acceptanceHash": "233c71ac1de33e7056c9928fd86958b8c94730333aa48c4a1dfd3e4fc8ca09e8",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "2fb1c674-8721-44b2-a972-2b500622f20d",
+          "projectId": 1,
+          "task": "Refactor duplicated command alias resolution into one shared normalizer used by runCommand and describeCommand. Preserve list/ls -> list and show/get -> show; unknown commands throw Error. Preserve existing output strings. Leave tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-2fb1c674",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-2fb1c674.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T14:52:01.074Z",
+          "finishedAt": "2026-10-20T14:53:12.946Z",
+          "error": null,
+          "branchName": "codex/rods-flow/2fb1c674",
+          "baseHead": "ca85377f148f53b9aa371a01354cc324ea699212",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": true,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": {
+              "version": "5.3.2",
+              "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86",
+              "orchestrationVersion": 2
+            },
+            "contextSources": {
+              "coverage": "candidate-files-only",
+              "note": "Fingerprints identify potential host inputs, not proof that the host loaded them; host-private prompts are unavailable.",
+              "sources": [
+                {
+                  "path": "/Users/pedro/.claude/CLAUDE.md",
+                  "bytes": 8,
+                  "sha256": "f041bf5d84479949f54517c536d98dd5980f6feb046f54c978c8baf7b609045f"
+                },
+                {
+                  "path": "/Users/pedro/.claude/settings.json",
+                  "bytes": 321,
+                  "sha256": "fe5cbc99cdbce323282788925604a57dda28796ab2e417c7764310cfdd0feb48"
+                },
+                {
+                  "path": "/Users/pedro/.claude/plugins/installed_plugins.json",
+                  "bytes": 408,
+                  "sha256": "5a63f730a917d13c43765f562d20f32fcc2a674f96ee20b6190f78e4e85f206d"
+                }
+              ]
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "2fb1c674-8721-44b2-a972-2b500622f20d",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 41050,
+            "inputTokens": 119142,
+            "outputTokens": 1362,
+            "exitCode": 0,
+            "summary": "Implemented a shared private normalizer in [module.mjs](/private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-2fb1c674/module.mjs), used by both exports. Aliases, output strings, and unknown-command errors are preserved.\n\nAcceptance test, focused contract checks, and `git diff --check` passed. Changes remain uncommitted.\n\nTests untouched; broader integration checks skipped because no other callers exist in the worktree. No known behavior changes.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:52:42.158Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 3598,
+                "sha256": "e5c0b5597250448805e274fa6837b3bcf1c243b9973b95d6dd3b0131abac4b49",
+                "estimatedTokens": 900,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 1230,
+                    "sha256": "98fae363a1ed116ddc6893f0489735c974b6caf85188eff6e81e992506f2231d",
+                    "estimatedTokens": 308,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 2368,
+                    "sha256": "c3a39877947a1289288d334a73aa63f3debd694090e279026e48e9f25593adf0",
+                    "estimatedTokens": 592,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 103808,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 9,
+                  "file_change": 1
+                },
+                "durationMs": 813,
+                "outputBytes": 3972
+              },
+              "stdoutBytes": 13092,
+              "stderrBytes": 0
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "2fb1c674-8721-44b2-a972-2b500622f20d",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 110,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T14:52:42.662Z",
+            "iteration": 1,
+            "telemetry": {
+              "testedState": "6c34af8ca505e0663f81f6cdf2e56c995fae9b19e16d309d2d47c57c555d1506"
+            },
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "2fb1c674-8721-44b2-a972-2b500622f20d",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 28901,
+            "inputTokens": 68599,
+            "outputTokens": 909,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Shared normalizer preserves aliases, output strings, and unknown-command errors. Focused checks passed, including invalid types and coercion resistance. No other callers found; tests untouched and changes uncommitted. No correctness, security, or performance issues found.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T14:53:11.791Z",
+            "iteration": 1,
+            "telemetry": {
+              "version": 1,
+              "prompt": {
+                "bytes": 3745,
+                "sha256": "aa639ed460b6ede567701c310482de93751c63c761adc25020463b4a1efe1b82",
+                "estimatedTokens": 937,
+                "estimator": "characters/4",
+                "sections": [
+                  {
+                    "name": "task-and-evidence",
+                    "bytes": 2650,
+                    "sha256": "5b38e82eb33bdd6ced3c58c135a7127a159094956264c3bf6886068b4515256b",
+                    "estimatedTokens": 663,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "ponytail",
+                    "bytes": 1095,
+                    "sha256": "c9f939f0f0d6b44c706c409eabd9772e6ac9fbdbd582464d30b23bf88735f0d2",
+                    "estimatedTokens": 274,
+                    "estimator": "characters/4"
+                  },
+                  {
+                    "name": "projection-suppression",
+                    "bytes": 0,
+                    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                    "estimatedTokens": 0,
+                    "estimator": "characters/4"
+                  }
+                ]
+              },
+              "cachedInputTokens": 49920,
+              "tools": {
+                "available": true,
+                "counts": {
+                  "command_execution": 5
+                },
+                "durationMs": 458,
+                "outputBytes": 5819
+              },
+              "stdoutBytes": 12114,
+              "stderrBytes": 0,
+              "testedState": "6c34af8ca505e0663f81f6cdf2e56c995fae9b19e16d309d2d47c57c555d1506"
+            },
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 70061,
+          "knownInputTokens": 187741,
+          "knownOutputTokens": 2271,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "knownCachedInputTokens": 153728,
+          "cachedInputTokens": 153728,
+          "cachedTelemetrySteps": 2,
+          "toolTelemetrySteps": 2,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    }
+  ],
+  "limitations": [
+    "One round per case; no statistical significance claim.",
+    "Same configured model for developer and reviewer.",
+    "No cost estimate without supplied prices; missing telemetry is never zero."
+  ],
+  "complete": true,
+  "resumedAt": [
+    "2026-10-20T14:38:35.336Z"
+  ],
+  "interruptions": [
+    {
+      "at": "2026-10-20T14:35:01.664Z",
+      "reason": "CLI infrastructure, authentication, model access or network prevented a valid run; remaining cases were not charged."
+    }
+  ],
+  "finishedAt": "2026-10-20T14:53:13.646Z",
+  "pairs": [
+    {
+      "case": "pagination",
+      "comparable": false,
+      "controlTokens": null,
+      "ponytailTokens": null,
+      "deltaTokens": null,
+      "testsPreserved": false,
+      "controlStatus": "approved",
+      "ponytailStatus": "failed"
+    },
+    {
+      "case": "path-validation",
+      "comparable": true,
+      "controlTokens": 156087,
+      "ponytailTokens": 174229,
+      "deltaTokens": 18142,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved"
+    },
+    {
+      "case": "partial-telemetry",
+      "comparable": true,
+      "controlTokens": 188550,
+      "ponytailTokens": 236854,
+      "deltaTokens": 48304,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved"
+    },
+    {
+      "case": "cli-text-json",
+      "comparable": true,
+      "controlTokens": 169893,
+      "ponytailTokens": 193957,
+      "deltaTokens": 24064,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved"
+    },
+    {
+      "case": "caller-contract",
+      "comparable": true,
+      "controlTokens": 152596,
+      "ponytailTokens": 171219,
+      "deltaTokens": 18623,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved"
+    },
+    {
+      "case": "alias-refactor",
+      "comparable": true,
+      "controlTokens": 185510,
+      "ponytailTokens": 190012,
+      "deltaTokens": 4502,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved"
+    }
+  ]
+}

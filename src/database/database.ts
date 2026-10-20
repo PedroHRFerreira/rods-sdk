@@ -46,6 +46,7 @@ export interface IFlowStep {
   iteration: number | null; durationMs: number; inputTokens: number | null; outputTokens: number | null;
   exitCode: number | null; summary: string | null; error: string | null;
   modelClaimedApproved: number | null; approved: number | null; createdAt: string;
+  telemetryJson?: string | null;
 }
 
 export interface IShortcut {
@@ -243,8 +244,8 @@ export class ContextDatabase {
     this.db.prepare('INSERT INTO flow_runs (id, projectId, task, mode, tier, status, worktreePath, branchName, baseHead, adaptersJson, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(input.id, input.projectId, input.task, input.mode, input.tier, input.status, input.worktreePath ?? null, input.branchName ?? null, input.baseHead ?? null, input.adapters === undefined ? null : JSON.stringify(input.adapters), new Date().toISOString());
   }
 
-  addFlowStep(input: { runId: string; phase: string; agent: string; model: string; status: string; durationMs: number; iteration?: number; inputTokens?: number | null; outputTokens?: number | null; exitCode?: number | null; summary?: string; error?: string; modelClaimedApproved?: boolean | null; approved?: boolean | null }): void {
-    this.db.prepare('INSERT INTO flow_steps (runId, phase, agent, model, status, durationMs, inputTokens, outputTokens, exitCode, summary, error, modelClaimedApproved, approved, iteration, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(input.runId, input.phase, input.agent, input.model, input.status, input.durationMs, input.inputTokens ?? null, input.outputTokens ?? null, input.exitCode ?? null, input.summary ?? null, input.error ?? null, input.modelClaimedApproved == null ? null : Number(input.modelClaimedApproved), input.approved == null ? null : Number(input.approved), input.iteration ?? null, new Date().toISOString());
+  addFlowStep(input: { runId: string; phase: string; agent: string; model: string; status: string; durationMs: number; iteration?: number; inputTokens?: number | null; outputTokens?: number | null; exitCode?: number | null; summary?: string; error?: string; modelClaimedApproved?: boolean | null; approved?: boolean | null; telemetry?: unknown }): void {
+    this.db.prepare('INSERT INTO flow_steps (runId, phase, agent, model, status, durationMs, inputTokens, outputTokens, exitCode, summary, error, modelClaimedApproved, approved, iteration, telemetryJson, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(input.runId, input.phase, input.agent, input.model, input.status, input.durationMs, input.inputTokens ?? null, input.outputTokens ?? null, input.exitCode ?? null, input.summary ?? null, input.error ?? null, input.modelClaimedApproved == null ? null : Number(input.modelClaimedApproved), input.approved == null ? null : Number(input.approved), input.iteration ?? null, input.telemetry === undefined ? null : JSON.stringify(input.telemetry), new Date().toISOString());
   }
 
   listFlowRuns(projectId: number): IFlowRun[] {

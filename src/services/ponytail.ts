@@ -1,6 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { PONYTAIL_FULL, PONYTAIL_LITE, type PonytailMode } from './ponytail-content.js';
+import fg from 'fast-glob';
+import { DEFAULT_IGNORE_PATTERNS } from '../utils/ignore.js';
+import { AgentExecutionError, type IAgentResult } from './agent-runner.js';
+import { PONYTAIL_FULL, PONYTAIL_LITE, PONYTAIL_DEDUP, type PonytailMode } from './ponytail-content.js';
 
 export const PONYTAIL_START = '<!-- rods:ponytail:start -->';
 export const PONYTAIL_END = '<!-- rods:ponytail:end -->';
@@ -15,7 +18,7 @@ function managedBlock(text: string): RegExpMatchArray | undefined {
 }
 
 export function renderPonytailBlock(mode: PonytailMode): string {
-  return mode === 'off' ? '' : `\n${PONYTAIL_START}\n${mode === 'full' ? PONYTAIL_FULL : PONYTAIL_LITE}\n${PONYTAIL_END}\n`;
+  return mode === 'off' ? '' : `\n${PONYTAIL_START}\n${mode === 'full' ? PONYTAIL_FULL : PONYTAIL_LITE}\n${PONYTAIL_DEDUP}\n${PONYTAIL_END}\n`;
 }
 
 export function updatePonytailBlock(text: string, mode: PonytailMode): string {
@@ -50,10 +53,17 @@ export async function validatePonytailProjection(root: string, target: 'codex' |
 
 // Empty only our marked bodies while a CLI loads project instructions. Restore
 // through the surviving delimiters so agent edits outside the block are kept.
-export async function withoutInteractivePonytail<T>(root: string, action: () => Promise<T>): Promise<T> {
+export async function instructionFiles(root: string): Promise<string[]> {
+  const files = await fg(['**/AGENTS.md', '**/AGENTS.override.md', '**/CLAUDE.md'], { cwd: root, dot: true, onlyFiles: false, followSymbolicLinks: false, ignore: DEFAULT_IGNORE_PATTERNS.map(name => `**/${name}/**`) });
+  return [...new Set(['AGENTS.md', 'AGENTS.override.md', 'CLAUDE.md', ...files])].sort();
+}
+
+export async function withoutInteractivePonytail<T>(root: string, action: (suppressed: string[]) => Promise<T>): Promise<T> {
   const saved: Array<{ file: string; body: string }> = [];
+  let result: T | undefined;
+  let actionError: unknown;
   try {
-    for (const name of ['AGENTS.md', 'CLAUDE.md']) {
+    for (const name of await instructionFiles(root)) {
       const file = path.join(root, name);
       const text = await readInstructions(file);
       const match = managedBlock(text);
@@ -62,7 +72,11 @@ export async function withoutInteractivePonytail<T>(root: string, action: () => 
       saved.push({ file, body });
       await fs.writeFile(file, text.slice(0, match.index) + match[0].replace(body, '') + text.slice(match.index! + match[0].length));
     }
-    return await action();
+    result = await action(saved.map(({ file }) => path.relative(root, file)));
+    return result;
+  } catch (error) {
+    actionError = error;
+    throw error;
   } finally {
     const errors: string[] = [];
     for (const { file, body } of saved) {
@@ -74,6 +88,11 @@ export async function withoutInteractivePonytail<T>(root: string, action: () => 
         await fs.writeFile(file, text.slice(0, match.index) + restored + text.slice(match.index! + match[0].length));
       } catch (error) { errors.push(`${file}: ${error instanceof Error ? error.message : String(error)}`); }
     }
-    if (errors.length) throw new Error(`Could not restore Ponytail instructions; worktree preserved: ${errors.join('; ')}`);
+    if (errors.length) {
+      const agentResult = actionError instanceof AgentExecutionError ? actionError.result : result as IAgentResult | undefined;
+      const error = new AgentExecutionError(`Could not restore Ponytail instructions; worktree preserved: ${errors.join('; ')}${actionError ? `; agent: ${actionError instanceof Error ? actionError.message : String(actionError)}` : ''}`, agentResult ?? { output: '', exitCode: -1, durationMs: 0, inputTokens: null, outputTokens: null });
+      error.cause = actionError;
+      throw error;
+    }
   }
 }

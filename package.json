@@ -1,6 +1,6 @@
 {
   "name": "@pedrohrferreira/rods-sdk",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Agent governance framework with Context Engine retrieval and RTK-first token economy.",
   "author": "Pedro Henrique Ferreira",
   "license": "MIT",
@@ -39,10 +39,11 @@
     "test": "node --test --test-concurrency=4 --import tsx test/*.test.ts",
     "benchmark:context": "node scripts/benchmark-context.mjs",
     "benchmark:flow": "node scripts/benchmark-flow.mjs",
-    "validate:plugin": "node scripts/validate-plugin.mjs"
+    "validate:plugin": "node scripts/validate-plugin.mjs",
+    "validate:benchmark": "node scripts/validate-flow-cases.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.17.5",
+    "@modelcontextprotocol/sdk": "^1.32.1",
     "better-sqlite3": "^11.8.1",
     "chalk": "^5.4.1",
     "chokidar": "^4.0.3",
@@ -50,6 +51,7 @@
     "fast-glob": "^3.3.3",
     "ignore": "^7.0.3",
     "ora": "^8.2.0",
+    "smol-toml": "1.9.1",
     "zod": "^3.25.76"
   },
   "devDependencies": {

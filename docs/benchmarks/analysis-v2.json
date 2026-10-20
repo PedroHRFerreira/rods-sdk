@@ -1,0 +1,398 @@
+{
+  "kind": "exploratory-flow-analysis",
+  "rounds": 2,
+  "runs": 24,
+  "completeRounds": 2,
+  "configuration": {
+    "sdkVersion": "0.2.4",
+    "sdkSourceHash": "1aed502bda4b6eb700588349b3bd93243674641ee77c8d8feec5b84c37fe8b91",
+    "casesVersion": 2,
+    "casesHash": "c17d886be1fab7dc0a4c043aeb4eeabe42288755737f6111edea544d9d75f0cb",
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "cliVersion": "codex-cli 0.163.0"
+  },
+  "allRuns": {
+    "control": {
+      "runs": 12,
+      "llmSteps": 24,
+      "measuredSteps": 24,
+      "telemetryCoverage": 1,
+      "tokens": 2049672,
+      "knownInputTokens": 2019559,
+      "knownOutputTokens": 30113,
+      "knownCachedInputTokens": 1643520,
+      "cachedTelemetrySteps": 24,
+      "toolTelemetrySteps": 24,
+      "tools": {
+        "command_execution": 156,
+        "file_change": 12
+      },
+      "promptBytes": 47223,
+      "knownToolOutputBytes": 104257,
+      "durationMs": 886775,
+      "approved": 12,
+      "independentTestsPassed": 12,
+      "iterations": 12,
+      "estimatedCostUsd": null
+    },
+    "ponytail": {
+      "runs": 12,
+      "llmSteps": 23,
+      "measuredSteps": 22,
+      "telemetryCoverage": 0.9565217391304348,
+      "tokens": null,
+      "knownInputTokens": 2018072,
+      "knownOutputTokens": 26933,
+      "knownCachedInputTokens": 1688832,
+      "cachedTelemetrySteps": 22,
+      "toolTelemetrySteps": 23,
+      "tools": {
+        "command_execution": 145,
+        "file_change": 11
+      },
+      "promptBytes": 86364,
+      "knownToolOutputBytes": 522697,
+      "durationMs": 1150481,
+      "approved": 11,
+      "independentTestsPassed": 11,
+      "iterations": 12,
+      "estimatedCostUsd": null
+    }
+  },
+  "paired": {
+    "comparablePairs": 11,
+    "excludedPairs": 1,
+    "control": {
+      "runs": 11,
+      "llmSteps": 22,
+      "measuredSteps": 22,
+      "telemetryCoverage": 1,
+      "tokens": 1863522,
+      "knownInputTokens": 1835995,
+      "knownOutputTokens": 27527,
+      "knownCachedInputTokens": 1490304,
+      "cachedTelemetrySteps": 22,
+      "toolTelemetrySteps": 22,
+      "tools": {
+        "command_execution": 142,
+        "file_change": 11
+      },
+      "promptBytes": 43626,
+      "knownToolOutputBytes": 95991,
+      "durationMs": 806956,
+      "approved": 11,
+      "independentTestsPassed": 11,
+      "iterations": 11,
+      "estimatedCostUsd": null
+    },
+    "ponytail": {
+      "runs": 11,
+      "llmSteps": 22,
+      "measuredSteps": 22,
+      "telemetryCoverage": 1,
+      "tokens": 2045005,
+      "knownInputTokens": 2018072,
+      "knownOutputTokens": 26933,
+      "knownCachedInputTokens": 1688832,
+      "cachedTelemetrySteps": 22,
+      "toolTelemetrySteps": 22,
+      "tools": {
+        "command_execution": 140,
+        "file_change": 11
+      },
+      "promptBytes": 82766,
+      "knownToolOutputBytes": 521770,
+      "durationMs": 850420,
+      "approved": 11,
+      "independentTestsPassed": 11,
+      "iterations": 11,
+      "estimatedCostUsd": null
+    },
+    "deltaTokens": 181483,
+    "deltaPercent": 9.73870981936355,
+    "byStage": {
+      "develop": {
+        "control": {
+          "runs": 11,
+          "llmSteps": 11,
+          "measuredSteps": 11,
+          "telemetryCoverage": 1,
+          "tokens": 972298,
+          "knownInputTokens": 957730,
+          "knownOutputTokens": 14568,
+          "knownCachedInputTokens": 841344,
+          "cachedTelemetrySteps": 11,
+          "toolTelemetrySteps": 11,
+          "tools": {
+            "command_execution": 75,
+            "file_change": 11
+          },
+          "promptBytes": 14111,
+          "knownToolOutputBytes": 27977,
+          "durationMs": 418600,
+          "approved": 11,
+          "independentTestsPassed": 11,
+          "iterations": 11,
+          "estimatedCostUsd": null
+        },
+        "ponytail": {
+          "runs": 11,
+          "llmSteps": 11,
+          "measuredSteps": 11,
+          "telemetryCoverage": 1,
+          "tokens": 1142776,
+          "knownInputTokens": 1127373,
+          "knownOutputTokens": 15403,
+          "knownCachedInputTokens": 980608,
+          "cachedTelemetrySteps": 11,
+          "toolTelemetrySteps": 11,
+          "tools": {
+            "command_execution": 74,
+            "file_change": 11
+          },
+          "promptBytes": 40170,
+          "knownToolOutputBytes": 448049,
+          "durationMs": 486518,
+          "approved": 11,
+          "independentTestsPassed": 11,
+          "iterations": 11,
+          "estimatedCostUsd": null
+        },
+        "deltaTokens": 170478,
+        "deltaPercent": 17.533513387870798
+      },
+      "patch": {
+        "control": {
+          "runs": 11,
+          "llmSteps": 0,
+          "measuredSteps": 0,
+          "telemetryCoverage": null,
+          "tokens": 0,
+          "knownInputTokens": 0,
+          "knownOutputTokens": 0,
+          "knownCachedInputTokens": null,
+          "cachedTelemetrySteps": 0,
+          "toolTelemetrySteps": 0,
+          "tools": {},
+          "promptBytes": 0,
+          "knownToolOutputBytes": 0,
+          "durationMs": 0,
+          "approved": 11,
+          "independentTestsPassed": 11,
+          "iterations": 11,
+          "estimatedCostUsd": null
+        },
+        "ponytail": {
+          "runs": 11,
+          "llmSteps": 0,
+          "measuredSteps": 0,
+          "telemetryCoverage": null,
+          "tokens": 0,
+          "knownInputTokens": 0,
+          "knownOutputTokens": 0,
+          "knownCachedInputTokens": null,
+          "cachedTelemetrySteps": 0,
+          "toolTelemetrySteps": 0,
+          "tools": {},
+          "promptBytes": 0,
+          "knownToolOutputBytes": 0,
+          "durationMs": 0,
+          "approved": 11,
+          "independentTestsPassed": 11,
+          "iterations": 11,
+          "estimatedCostUsd": null
+        },
+        "deltaTokens": 0,
+        "deltaPercent": null
+      },
+      "review": {
+        "control": {
+          "runs": 11,
+          "llmSteps": 11,
+          "measuredSteps": 11,
+          "telemetryCoverage": 1,
+          "tokens": 891224,
+          "knownInputTokens": 878265,
+          "knownOutputTokens": 12959,
+          "knownCachedInputTokens": 648960,
+          "cachedTelemetrySteps": 11,
+          "toolTelemetrySteps": 11,
+          "tools": {
+            "command_execution": 67
+          },
+          "promptBytes": 29515,
+          "knownToolOutputBytes": 68014,
+          "durationMs": 388356,
+          "approved": 11,
+          "independentTestsPassed": 11,
+          "iterations": 11,
+          "estimatedCostUsd": null
+        },
+        "ponytail": {
+          "runs": 11,
+          "llmSteps": 11,
+          "measuredSteps": 11,
+          "telemetryCoverage": 1,
+          "tokens": 902229,
+          "knownInputTokens": 890699,
+          "knownOutputTokens": 11530,
+          "knownCachedInputTokens": 708224,
+          "cachedTelemetrySteps": 11,
+          "toolTelemetrySteps": 11,
+          "tools": {
+            "command_execution": 66
+          },
+          "promptBytes": 42596,
+          "knownToolOutputBytes": 73721,
+          "durationMs": 363902,
+          "approved": 11,
+          "independentTestsPassed": 11,
+          "iterations": 11,
+          "estimatedCostUsd": null
+        },
+        "deltaTokens": 11005,
+        "deltaPercent": 1.2348186314551675
+      }
+    }
+  },
+  "pairs": [
+    {
+      "round": 1,
+      "case": "pagination",
+      "comparable": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "testsPreserved": true,
+      "controlTokens": 187563,
+      "ponytailTokens": 191360
+    },
+    {
+      "round": 1,
+      "case": "path-validation",
+      "comparable": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "testsPreserved": true,
+      "controlTokens": 169449,
+      "ponytailTokens": 157234
+    },
+    {
+      "round": 1,
+      "case": "partial-telemetry",
+      "comparable": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "testsPreserved": true,
+      "controlTokens": 152590,
+      "ponytailTokens": 193919
+    },
+    {
+      "round": 1,
+      "case": "cli-text-json",
+      "comparable": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "testsPreserved": true,
+      "controlTokens": 187689,
+      "ponytailTokens": 191964
+    },
+    {
+      "round": 1,
+      "case": "caller-contract",
+      "comparable": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "testsPreserved": true,
+      "controlTokens": 164613,
+      "ponytailTokens": 172778
+    },
+    {
+      "round": 1,
+      "case": "alias-refactor",
+      "comparable": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "testsPreserved": true,
+      "controlTokens": 148982,
+      "ponytailTokens": 171479
+    },
+    {
+      "round": 2,
+      "case": "pagination",
+      "comparable": false,
+      "controlStatus": "approved",
+      "ponytailStatus": "failed",
+      "testsPreserved": false,
+      "controlTokens": null,
+      "ponytailTokens": null
+    },
+    {
+      "round": 2,
+      "case": "path-validation",
+      "comparable": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "testsPreserved": true,
+      "controlTokens": 156087,
+      "ponytailTokens": 174229
+    },
+    {
+      "round": 2,
+      "case": "partial-telemetry",
+      "comparable": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "testsPreserved": true,
+      "controlTokens": 188550,
+      "ponytailTokens": 236854
+    },
+    {
+      "round": 2,
+      "case": "cli-text-json",
+      "comparable": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "testsPreserved": true,
+      "controlTokens": 169893,
+      "ponytailTokens": 193957
+    },
+    {
+      "round": 2,
+      "case": "caller-contract",
+      "comparable": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "testsPreserved": true,
+      "controlTokens": 152596,
+      "ponytailTokens": 171219
+    },
+    {
+      "round": 2,
+      "case": "alias-refactor",
+      "comparable": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "testsPreserved": true,
+      "controlTokens": 185510,
+      "ponytailTokens": 190012
+    }
+  ],
+  "limitations": [
+    "Exploratory small corpus; two observations do not establish statistical significance.",
+    "Unknown usage is excluded from paired comparisons, never treated as zero. Failures remain in allRuns and pairs.",
+    "Cached input remains part of input totals. No billing claim or cache discount without supplied prices.",
+    "Prompt bytes describe the SDK request; CLI private context is not observable.",
+    "The historical v1 corpus and SDK differ, so changes from its 19.9% are not a controlled before/after experiment."
+  ],
+  "sources": [
+    {
+      "path": "docs/benchmarks/flow-results-v2.json",
+      "sha256": "eefe239459cadfe94d73e1148a57b62e6a1bf488389ccabb58ea51ff1065f992"
+    },
+    {
+      "path": "docs/benchmarks/flow-results-v2-round-2.json",
+      "sha256": "3912ebcdb4ebb1db02a839f420cf008adccb7ea771a975d4937e094f74dca88b"
+    }
+  ]
+}

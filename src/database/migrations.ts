@@ -166,7 +166,7 @@ export function runMigrations(db: Database.Database): IMigrationReport[] {
 
   `);
 
-  const reports = [migrateScope(db), migrateCacheScope(db), migrateQaValidityPolicy(db), migrateFlowReviewMetadata(db), migrateFlowObservability(db)];
+  const reports = [migrateScope(db), migrateCacheScope(db), migrateQaValidityPolicy(db), migrateFlowReviewMetadata(db), migrateFlowObservability(db), migrateFlowDiagnostics(db)];
   db.exec('CREATE INDEX IF NOT EXISTS idx_chunks_scope ON chunks(scope)');
   db.exec('CREATE INDEX IF NOT EXISTS idx_cache_scope ON cache(scope)');
   createChunkTriggers(db);
@@ -198,7 +198,13 @@ function createQaTriggers(db: Database.Database): void {
 }
 
 export function inspectMigrations(db: Database.Database): IMigrationReport[] {
-  return [inspectScopeMigration(db), inspectCacheScopeMigration(db), inspectQaValidityPolicy(db), inspectFlowReviewMetadata(db), inspectFlowObservability(db)];
+  return [inspectScopeMigration(db), inspectCacheScopeMigration(db), inspectQaValidityPolicy(db), inspectFlowReviewMetadata(db), inspectFlowObservability(db), { migration: 'flow-diagnostics', status: hasColumn(db, 'flow_steps', 'telemetryJson') ? 'unchanged' : 'would-migrate' }];
+}
+
+function migrateFlowDiagnostics(db: Database.Database): IMigrationReport {
+  const exists = hasColumn(db, 'flow_steps', 'telemetryJson');
+  if (!exists) db.exec('ALTER TABLE flow_steps ADD COLUMN telemetryJson TEXT');
+  return { migration: 'flow-diagnostics', status: exists ? 'unchanged' : 'changed' };
 }
 
 function inspectFlowObservability(db: Database.Database): IMigrationReport {

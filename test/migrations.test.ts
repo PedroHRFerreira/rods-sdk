@@ -151,9 +151,12 @@ test('runMigrations adds review audit columns to existing flow steps without dat
       INSERT INTO flow_runs VALUES ('run', 1, 'task', 'codex', 'simple', 'running', NULL, NULL, 0, 'created', NULL, NULL);
       INSERT INTO flow_steps VALUES (2, 'run', 'review', 'codex', 'model', 'approved', 10, 1, 1, 0, 'summary', NULL, 'created');
     `);
-    const report = runMigrations(db).find((item) => item.migration === 'flow-review-metadata'); assert.equal(report?.status, 'changed');
-    const row = db.prepare('SELECT id, summary, modelClaimedApproved, approved FROM flow_steps WHERE id = 2').get() as { id: number; summary: string; modelClaimedApproved: null; approved: null };
+    const reports = runMigrations(db); const report = reports.find((item) => item.migration === 'flow-review-metadata'); assert.equal(report?.status, 'changed');
+    assert.equal(reports.find(item => item.migration === 'flow-diagnostics')?.status, 'changed');
+    const row = db.prepare('SELECT id, summary, modelClaimedApproved, approved, telemetryJson FROM flow_steps WHERE id = 2').get() as { id: number; summary: string; modelClaimedApproved: null; approved: null; telemetryJson: null };
     assert.equal(row.summary, 'summary'); assert.equal(row.modelClaimedApproved, null); assert.equal(row.approved, null);
+    assert.equal(row.telemetryJson, null);
     assert.equal(runMigrations(db).find((item) => item.migration === 'flow-review-metadata')?.status, 'unchanged');
+    assert.equal(runMigrations(db).find((item) => item.migration === 'flow-diagnostics')?.status, 'unchanged');
   } finally { db.close(); }
 });

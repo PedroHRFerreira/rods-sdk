@@ -3,6 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 
 const prefix = process.argv[2];
 if (!prefix) throw new Error('Usage: node scripts/smoke-package.mjs <temporary npm installation prefix>');
@@ -48,5 +49,21 @@ console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:10,output_
   for (const file of ['plugin.json','.claude-plugin/plugin.json','.codex-plugin/plugin.json','LICENSE','skills/ponytail/SKILL.md','skills/ponytail-review/SKILL.md','skills/ponytail-debt/SKILL.md']) await fs.access(path.join(installed,'plugins/rods-sdk',file));
   await fs.access(path.join(installed,'plugins/.agents/plugins/marketplace.json'));
   await fs.access(path.join(installed,'plugins/.claude-plugin/marketplace.json'));
-  console.log(JSON.stringify({ installed, smoke: 'passed', realModelCalls: 0, adapters: ['disabled','enabled','interactive lite/full/off'], commands: ['flow run','flow report','flow findings','flow findings prune','flow clean'], pluginFiles: 'present' }, null, 2));
+  const requireInstalled = createRequire(path.join(installed, 'package.json'));
+  const { Client } = requireInstalled('@modelcontextprotocol/sdk/client/index.js');
+  const { StdioClientTransport } = requireInstalled('@modelcontextprotocol/sdk/client/stdio.js');
+  const client = new Client({ name: 'rods-package-smoke', version: '1.0.0' });
+  try {
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(installed, 'dist/mcp/server.js')], cwd: root, env, stderr: 'pipe' }));
+    const tools = await client.listTools();
+    for (const name of ['ingest', 'search', 'read']) assert.ok(tools.tools.some(tool => tool.name === name));
+    const source = path.join(root, 'mcp-smoke.txt'); await fs.writeFile(source, 'rodsSmokeNeedle024\n');
+    const indexed = await client.callTool({ name: 'ingest', arguments: { path: source, projectRoot: root, scope: 'package-smoke' } });
+    assert.notEqual(indexed.isError, true);
+    const found = await client.callTool({ name: 'search', arguments: { query: 'rodsSmokeNeedle024', scope: 'package-smoke' } });
+    const chunk = JSON.parse(found.content.find(item => item.type === 'text').text).results[0]; assert.ok(chunk?.id);
+    const read = await client.callTool({ name: 'read', arguments: { chunkId: chunk.id } });
+    assert.match(read.content.find(item => item.type === 'text').text, /rodsSmokeNeedle024/);
+  } finally { await client.close(); }
+  console.log(JSON.stringify({ installed, smoke: 'passed', realModelCalls: 0, adapters: ['disabled','enabled','interactive lite/full/off'], commands: ['flow run','flow report','flow findings','flow findings prune','flow clean'], pluginFiles: 'present', mcp: 'stdio ingest/search/read passed' }, null, 2));
 } catch (error) { console.error(`Smoke fixture preserved: ${temp}`); throw error; }

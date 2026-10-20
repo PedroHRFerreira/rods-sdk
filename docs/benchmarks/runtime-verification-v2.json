@@ -1,0 +1,32 @@
+{
+  "kind": "post-run-runtime-verification",
+  "note": "Fingerprints taken from preserved frozen snapshots after all executions. Final compatibility guards were validated by the final suite; model prompts and flow loop are identical.",
+  "benchmarkDependencies": {
+    "lockSha256": "7ffa792bc5d4f4d70363f791845802142ed3c65da4e5fee9e7cff049bdb1e12d",
+    "mcpSdk": "1.29.0"
+  },
+  "finalDependencyLockSha256": "becd602459326e88abadcc91d5c6bb57b58426d5ad1f0d90a1b31567cab8ac58",
+  "finalMcpSdk": "1.32.1",
+  "finalRuntimeSha256": "be31a042fc531fdc045e1f430060a17e691a1c9b34b927d04e0cd9e3c5c87736",
+  "rounds": [
+    {
+      "source": "flow-results-v2.json",
+      "flowHashMatchesRecorded": true,
+      "frozenRuntimeSha256": "cfb37163f55c5de754950c4fb832ad76f47f3cdc9a36a1ebe36ddc2a8fa47cea",
+      "changedRuntimeFiles": [
+        "services/compression-conflicts.js",
+        "services/ponytail.js"
+      ]
+    },
+    {
+      "source": "flow-results-v2-round-2.json",
+      "flowHashMatchesRecorded": true,
+      "frozenRuntimeSha256": "cfb37163f55c5de754950c4fb832ad76f47f3cdc9a36a1ebe36ddc2a8fa47cea",
+      "changedRuntimeFiles": [
+        "services/compression-conflicts.js",
+        "services/ponytail.js"
+      ]
+    }
+  ],
+  "runtimeEncoding": "sha256 of JSON.stringify(sorted [relative JS path, sha256(file)] entries)"
+}

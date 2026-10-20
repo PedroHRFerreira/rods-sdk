@@ -1,0 +1,155 @@
+{
+  "kind": "offline-text-count",
+  "tokenizer": "js-tiktoken",
+  "tokenizerVersion": "1.0.21",
+  "encoding": "o200k_base",
+  "ponytail": {
+    "version": "5.3.2",
+    "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86"
+  },
+  "targets": [
+    {
+      "target": "codex",
+      "metadata": {
+        "tokens": 166,
+        "characters": 661,
+        "sha256": "cc270b56d03a1f54bfba60741640739f84f558fe3d6142a9ca8b38c2813abdd9"
+      },
+      "skillBodies": [
+        {
+          "name": "ponytail",
+          "body": {
+            "tokens": 529,
+            "characters": 2345,
+            "sha256": "b5c8f9efb58f7eaecbcb9613e9b3523ca12b329532c0f6c2d165b81605e4c524"
+          }
+        },
+        {
+          "name": "ponytail-review",
+          "body": {
+            "tokens": 233,
+            "characters": 1072,
+            "sha256": "40cca82048ac9c0a5604a5d88e885bc261892601d8623c79cdbb0ba8835593c4"
+          }
+        },
+        {
+          "name": "ponytail-debt",
+          "body": {
+            "tokens": 219,
+            "characters": 945,
+            "sha256": "d899a0b5263d9e9a16ec3860548341b1c0ed3ea7d246dc78798ac4accea1b1cd"
+          }
+        }
+      ],
+      "interactive": {
+        "off": {
+          "permanentText": {
+            "tokens": 0,
+            "characters": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "metadataTokens": 166
+        },
+        "lite": {
+          "permanentText": {
+            "tokens": 135,
+            "characters": 713,
+            "sha256": "fcc09d03ec2caa4ddeea777b82862dd8bfb773ab6e8f6eec214813ffb0b2b6ba"
+          },
+          "metadataTokens": 166
+        },
+        "full": {
+          "permanentText": {
+            "tokens": 531,
+            "characters": 2476,
+            "sha256": "10173114bd1bf29d75faaa1ad6233a1fc3f2019a628c23f606fb463a475c474d"
+          },
+          "metadataTokens": 166
+        }
+      }
+    },
+    {
+      "target": "claude",
+      "metadata": {
+        "tokens": 104,
+        "characters": 499,
+        "sha256": "49ef1b25fd8241b02993927c845122018ae856c06d23d4c2eea8dddf7bf73d03"
+      },
+      "skillBodies": [
+        {
+          "name": "ponytail",
+          "body": {
+            "tokens": 529,
+            "characters": 2345,
+            "sha256": "b5c8f9efb58f7eaecbcb9613e9b3523ca12b329532c0f6c2d165b81605e4c524"
+          }
+        },
+        {
+          "name": "ponytail-review",
+          "body": {
+            "tokens": 233,
+            "characters": 1072,
+            "sha256": "40cca82048ac9c0a5604a5d88e885bc261892601d8623c79cdbb0ba8835593c4"
+          }
+        },
+        {
+          "name": "ponytail-debt",
+          "body": {
+            "tokens": 219,
+            "characters": 945,
+            "sha256": "d899a0b5263d9e9a16ec3860548341b1c0ed3ea7d246dc78798ac4accea1b1cd"
+          }
+        }
+      ],
+      "interactive": {
+        "off": {
+          "permanentText": {
+            "tokens": 0,
+            "characters": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "metadataTokens": 104
+        },
+        "lite": {
+          "permanentText": {
+            "tokens": 135,
+            "characters": 713,
+            "sha256": "fcc09d03ec2caa4ddeea777b82862dd8bfb773ab6e8f6eec214813ffb0b2b6ba"
+          },
+          "metadataTokens": 104
+        },
+        "full": {
+          "permanentText": {
+            "tokens": 531,
+            "characters": 2476,
+            "sha256": "10173114bd1bf29d75faaa1ad6233a1fc3f2019a628c23f606fb463a475c474d"
+          },
+          "metadataTokens": 104
+        }
+      }
+    }
+  ],
+  "flow": {
+    "develop": {
+      "tokens": 510,
+      "characters": 2368,
+      "sha256": "c3a39877947a1289288d334a73aa63f3debd694090e279026e48e9f25593adf0"
+    },
+    "patch": {
+      "tokens": 510,
+      "characters": 2368,
+      "sha256": "c3a39877947a1289288d334a73aa63f3debd694090e279026e48e9f25593adf0"
+    },
+    "review": {
+      "tokens": 214,
+      "characters": 1095,
+      "sha256": "c9f939f0f0d6b44c706c409eabd9772e6ac9fbdbd582464d30b23bf88735f0d2"
+    }
+  },
+  "limitations": [
+    "Counts exact shipped bodies/blocks and modeled discovery metadata, not host-private prompt framing.",
+    "Claude values are comparable text estimates using o200k_base, not Claude tokenizer or billing counts.",
+    "Targets are separate; do not add AGENTS.md and CLAUDE.md counts together.",
+    "An invoked skill can remain in session context; on-demand does not imply zero cost in later turns."
+  ]
+}

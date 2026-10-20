@@ -1,5 +1,7 @@
 # Benchmark exploratório Ponytail
 
+Os [ajustes e resultados da versão 0.2.4](efficiency-v2.md) usam corpus v2 e duas rodadas autorizadas. Esta página preserva a medição histórica do corpus v1.
+
 Executado em 20 de outubro de 2026: 12 flows, seis tarefas, uma rodada, codex-cli 0.163.0, modelo gpt-6.1-sol, esforço high. Codex desenvolveu e revisou. Plugins, hooks e descoberta de skills do host ficaram desativados; cada run teve banco independente e no máximo três iterações.
 
 Os resultados medem o checkout identificado como SDK 0.1.16 no JSON original. A preparação da release 0.2.3 integrou as mudanças posteriores da main, incluindo seus prompts compactos, roteamento Jev e plugin RODS existente. O benchmark real não foi repetido após essa integração; os percentuais abaixo descrevem somente a execução original.
@@ -19,7 +21,7 @@ A [auditoria por etapa e das integrações](ponytail-audit.md), com [agregação
 
 Esta rodada **não demonstrou economia**. Ponytail continua opcional e desligado por padrão no flow. Uma rodada com fixtures pequenas e contexto fixo da CLI não permite generalizar para outros projetos, modelos ou tamanhos de tarefa. Tokens de entrada podem incluir cache; não estimamos cobrança sem tarifas explícitas. Custos permanecem indisponíveis, não zero.
 
-Os [resultados brutos](flow-results.json) incluem etapas, duração, modelos, iterações, erros e patches/worktrees recuperáveis dos runs não aprovados. Os testes de aceitação ficam fora da worktree do agente. O manifesto dos casos está em [flow-cases.mjs](../../benchmarks/flow-cases.mjs). Versão do corpus: 1. O hash do executor de flow foi registrado no início da execução.
+Os [resultados brutos](flow-results.json) incluem etapas, duração, modelos, iterações, erros e patches/worktrees recuperáveis dos runs não aprovados. Os testes de aceitação ficam fora da worktree do agente. O manifesto dos casos está em [flow-cases-v1.mjs](../../benchmarks/flow-cases-v1.mjs). Versão do corpus: 1. O hash do executor de flow foi registrado no início da execução.
 
 ## Custo fixo de texto
 

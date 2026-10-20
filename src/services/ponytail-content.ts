@@ -1,6 +1,8 @@
 // Adapted from DietrichGebert/ponytail v5.3.2. See plugins/rods-sdk/LICENSE.
 export const PONYTAIL_VERSION = '5.3.2';
 export const PONYTAIL_COMMIT = '16352ac229eb08a9598dcae48fe9f2b342567d86';
+export const PONYTAIL_ORCHESTRATION_VERSION = 2;
+export const PONYTAIL_DEDUP = 'Ponytail implementation rules are already incorporated here; do not reload the ponytail skill for the same rules. Review and debt skills remain available when relevant or explicitly requested.';
 export type PonytailMode = 'lite' | 'full' | 'off';
 
 export const PONYTAIL_FULL = `# Ponytail, lazy senior dev mode

@@ -5,10 +5,11 @@ import path from 'node:path';
 import { z } from 'zod';
 import type { ComplexityLevel } from '../escalation/types.js';
 import type { AgentTarget, IAgentExecutionConfig } from './adapters.js';
+import { textMetrics, cachedInputTokens, toolCollector, type AgentTelemetry, type PromptSection } from './flow-telemetry.js';
 
 export const ReviewSchema = z.object({ approved: z.boolean(), summary: z.string(), findings: z.array(z.object({ severity: z.enum(['low','medium','high']), message: z.string(), file: z.string().nullable() })) });
 export type ReviewResult = z.infer<typeof ReviewSchema>;
-export interface IAgentResult { output: string; exitCode: number; durationMs: number; inputTokens: number | null; outputTokens: number | null; review?: ReviewResult; modelClaimedApproved?: boolean; }
+export interface IAgentResult { output: string; exitCode: number; durationMs: number; inputTokens: number | null; outputTokens: number | null; review?: ReviewResult; modelClaimedApproved?: boolean; telemetry?: AgentTelemetry; }
 
 export class AgentExecutionError extends Error {
   constructor(message: string, readonly result: IAgentResult) { super(message); this.name = 'AgentExecutionError'; }
@@ -114,7 +115,7 @@ export function extractOutput(agent: AgentTarget, stdout: string): { output: str
   return { output: messages.at(-1) ?? stdout.trim(), usage };
 }
 
-export async function runAgent(input: { agent: AgentTarget; config: IAgentExecutionConfig; tier: ComplexityLevel; cwd: string; prompt: string; review?: boolean; phase?: AgentPhase; failOnSeverity?: 'high' | 'medium' }): Promise<IAgentResult> {
+export async function runAgent(input: { agent: AgentTarget; config: IAgentExecutionConfig; tier: ComplexityLevel; cwd: string; prompt: string; promptSections?: PromptSection[]; review?: boolean; phase?: AgentPhase; failOnSeverity?: 'high' | 'medium' }): Promise<IAgentResult> {
   const model = validate(input.agent, input.config, input.tier, input.phase ?? (input.review ? 'review' : 'develop')); const started = Date.now();
   const schemaDir = await fs.mkdtemp(path.join(os.tmpdir(), 'rods-schema-')); const schemaPath = path.join(schemaDir, 'review.json');
   if (input.review) await fs.writeFile(schemaPath, JSON.stringify(REVIEW_JSON_SCHEMA));
@@ -127,6 +128,8 @@ export async function runAgent(input: { agent: AgentTarget; config: IAgentExecut
       ? ['--model',model,'--output-format','json','--approval-mode', input.review ? 'plan' : 'auto_edit', ...input.config.args, '--prompt', prompt]
       : ['--print','--model',model,'--output-format','json','--no-session-persistence','--permission-mode', input.review ? 'plan' : 'acceptEdits', ...(input.review ? ['--json-schema',JSON.stringify(REVIEW_JSON_SCHEMA)] : []), ...input.config.args, input.prompt];
   return await new Promise((resolve, reject) => {
+    const tools = toolCollector(input.agent === 'codex');
+    let eventBuffer = '', stdoutBytes = 0, stderrBytes = 0;
     const child = spawn(input.config.binary, args, { cwd: input.cwd, detached: process.platform !== 'win32', stdio: ['pipe','pipe','pipe'] }); let stdout = '', stderr = '', settled = false;
     let executionError: Error | undefined;
     let killTimer: ReturnType<typeof setTimeout> | undefined;
@@ -138,7 +141,10 @@ export async function runAgent(input: { agent: AgentTarget; config: IAgentExecut
       if (settled) return;
       settled = true; clearTimeout(timer); clearTimeout(killTimer); void fs.rm(schemaDir, { recursive: true, force: true });
       const parsed = extractOutput(input.agent, stdout);
-      const result: IAgentResult = { output: parsed.output, exitCode: code, durationMs: Date.now() - started, inputTokens: parsed.usage.input, outputTokens: parsed.usage.output };
+      if (eventBuffer.trim()) { try { tools.observe(JSON.parse(eventBuffer)); } catch { /* incomplete final event */ } }
+      const sections = input.promptSections ?? [{ name: 'request', text: input.prompt }];
+      const result: IAgentResult = { output: parsed.output, exitCode: code, durationMs: Date.now() - started, inputTokens: parsed.usage.input, outputTokens: parsed.usage.output,
+        telemetry: { version: 1, prompt: { ...textMetrics(prompt), sections: [...sections, ...(prompt === input.prompt ? [] : [{ name: 'review-schema', text: prompt.slice(input.prompt.length) }])].map(section => ({ name: section.name, ...textMetrics(section.text) })) }, cachedInputTokens: cachedInputTokens(input.agent, stdout), tools: tools.result(), stdoutBytes, stderrBytes } };
       if (error || code !== 0) { reject(new AgentExecutionError(error?.message ?? `${input.agent} exited ${code}: ${(stderr.trim() || parsed.output).slice(0, 4000)}`, result)); return; }
       try {
         const claimed = input.review ? ReviewSchema.parse(JSON.parse(parsed.output)) : undefined;
@@ -155,14 +161,21 @@ export async function runAgent(input: { agent: AgentTarget; config: IAgentExecut
     };
     const timer = setTimeout(() => stop(new Error(`${input.agent} timed out after ${input.config.timeoutMs}ms`)), input.config.timeoutMs);
     child.stdout.on('data', (chunk: Buffer) => {
+      stdoutBytes += chunk.length;
       if (executionError) return;
       stdout += chunk.toString();
+      eventBuffer += chunk.toString();
+      let end: number;
+      while ((end = eventBuffer.indexOf('\n')) !== -1) {
+        const line = eventBuffer.slice(0, end); eventBuffer = eventBuffer.slice(end + 1);
+        try { tools.observe(JSON.parse(line)); } catch { /* non-JSON CLI diagnostics */ }
+      }
       if (stdout.length > 2_000_000) {
         stdout = stdout.slice(0, 2_000_000);
         stop(new Error(`${input.agent} output exceeded 2 MB`));
       }
     });
-    child.stderr.on('data', (chunk: Buffer) => { stderr = (stderr + chunk.toString()).slice(-16_000); });
+    child.stderr.on('data', (chunk: Buffer) => { stderrBytes += chunk.length; stderr = (stderr + chunk.toString()).slice(-16_000); });
     child.stdin.on('error', (error: NodeJS.ErrnoException) => { if (error.code !== 'EPIPE') stop(error); });
     child.on('error', (error) => finish(error)); child.on('close', (code) => finish(executionError, code ?? -1));
     if (input.agent === 'codex') child.stdin.end(input.prompt); else child.stdin.end();

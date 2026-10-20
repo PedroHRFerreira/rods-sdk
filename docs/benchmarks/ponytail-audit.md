@@ -1,5 +1,7 @@
 # Auditoria de consumo e integração Ponytail
 
+Registro histórico anterior aos ajustes. A implementação e a validação da versão 0.2.4 estão em [efficiency-v2.md](efficiency-v2.md); os números e achados abaixo permanecem preservados.
+
 Análise dos 12 runs existentes, realizada em 2026-10-20. Nenhuma nova chamada real de modelo. Resultados originais preservados em `flow-results.json`; agregação com hash da fonte em `analysis-by-stage.json`.
 
 ## Resultado por etapa

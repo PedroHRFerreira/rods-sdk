@@ -8,8 +8,13 @@ import { PONYTAIL_SKILLS } from '../dist/services/ponytail-content.js';
 const root = fileURLToPath(new URL('../plugins/', import.meta.url));
 const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'rods-plugin-validation-'));
 const child = spawn('codex', ['app-server', '--disable', 'hooks', '--disable', 'remote_plugin'], {
-  cwd: root, env: { ...process.env, CODEX_HOME: temp }, stdio: ['pipe', 'pipe', 'pipe']
+  cwd: root, env: { ...process.env, CODEX_HOME: temp }, detached: process.platform !== 'win32', stdio: ['pipe', 'pipe', 'pipe']
 });
+const childClosed = new Promise(resolve => child.once('close', resolve));
+function terminate(processHandle) {
+  try { if (process.platform !== 'win32' && processHandle.pid) process.kill(-processHandle.pid, 'SIGTERM'); else processHandle.kill(); }
+  catch (error) { if (error.code !== 'ESRCH') throw error; }
+}
 let id = 0, buffer = '', stderr = '';
 const pending = new Map();
 child.stderr.on('data', (data) => { stderr += data; });
@@ -33,7 +38,7 @@ function request(method, params) {
 async function validateClaude() {
   const configDir = path.join(temp, 'claude'); await fs.mkdir(configDir);
   const cli = spawn('claude', ['--bare', '--print', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--plugin-dir', path.join(root, 'rods-sdk'), '--setting-sources', ''], {
-    cwd: temp, env: { ...process.env, CLAUDE_CONFIG_DIR: configDir }, stdio: ['pipe', 'pipe', 'pipe']
+    cwd: temp, env: { ...process.env, CLAUDE_CONFIG_DIR: configDir }, detached: process.platform !== 'win32', stdio: ['pipe', 'pipe', 'pipe']
   });
   const closed = new Promise((resolve) => cli.once('close', resolve));
   let buffer = '', errors = '', timeout;
@@ -59,7 +64,7 @@ async function validateClaude() {
     const expected = PONYTAIL_SKILLS.map((skill) => `rods-sdk:${skill.name}`);
     if (!expected.every((name) => commands.some((command) => command.name === name))) throw new Error('Claude did not resolve every namespaced Rods skill');
     console.log(JSON.stringify({ host: 'claude', commands: expected, modelCalls: 0, isolated: true }, null, 2));
-  } finally { clearTimeout(timeout); cli.kill(); await closed; }
+  } finally { clearTimeout(timeout); terminate(cli); await closed; }
 }
 const timer = setTimeout(() => { for (const promise of pending.values()) promise.reject(new Error(`Codex plugin validation timed out: ${stderr.slice(-1500)}`)); child.kill(); }, 30_000);
 try {
@@ -78,7 +83,7 @@ try {
   console.log(JSON.stringify({ host: 'codex', pluginId: detail.plugin.summary.id, skills: skills.map((skill) => ({ name: skill.name, pluginId: skill.pluginId, enabled: skill.enabled })), modelCalls: 0, isolated: true }, null, 2));
   await validateClaude();
 } finally {
-  clearTimeout(timer); child.kill();
-  await new Promise((resolve) => child.once('close', resolve));
-  await fs.rm(temp, { recursive: true, force: true });
+  clearTimeout(timer); terminate(child);
+  await childClosed;
+  await fs.rm(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }

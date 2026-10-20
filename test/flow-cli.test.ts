@@ -157,3 +157,87 @@ test('flow rejects active Caveman overlap before making a worktree while interac
   const doctor = execFileSync(process.execPath, ['--import','tsx',path.join(packageRoot,'src/cli.ts'),'adapter','doctor','--target','codex',fixture.root], { cwd: packageRoot, env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, CODEX_HOME: fixture.contextHome }, encoding: 'utf8', stdio: ['ignore','pipe','pipe'] });
   assert.match(doctor, /conflict="ponytail overlaps with enabled caveman"/);
 });
+
+async function efficiencyFixture(options: { gateFails?: boolean; gateChanges?: boolean; changes?: boolean; corrupt?: boolean; reviewChanges?: boolean } = {}) {
+  const fixture = await flowFixture();
+  const capture = path.join(fixture.contextHome, 'efficiency-calls.json');
+  const file = path.join(fixture.root, '.ai/config.json'); const config = JSON.parse(await fs.readFile(file, 'utf8'));
+  config.workflow.maxIterations = options.gateChanges ? 1 : 4;
+  config.workflow.testCommand = { command: process.execPath, args: ['-e', options.gateChanges ? 'require("node:fs").appendFileSync("flow-change.txt","changed by gate")' : options.gateFails ? 'console.error("same assertion failure");process.exit(1)' : 'console.log("gate-proof: callers and contracts")'], timeoutMs: 1000 };
+  config.adapters = { ponytail: { enabled: true, interactiveMode: 'full' } };
+  await fs.writeFile(file, JSON.stringify(config)); await fs.mkdir(path.join(fixture.root, 'nested'));
+  for (const name of ['AGENTS.md', 'nested/CLAUDE.md']) await fs.writeFile(path.join(fixture.root, name), 'custom instructions\n' + renderPonytailBlock('full'));
+  await fs.writeFile(path.join(fixture.root, 'fake-agent'), `#!/usr/bin/env node
+const fs=require('node:fs');const review=process.argv[2]!=='exec';const prompt=review?process.argv.at(-1):fs.readFileSync(0,'utf8');const capture=${JSON.stringify(capture)};
+const calls=fs.existsSync(capture)?JSON.parse(fs.readFileSync(capture)):[];calls.push({review,prompt});fs.writeFileSync(capture,JSON.stringify(calls));
+if(fs.readFileSync('nested/CLAUDE.md','utf8').includes('# Ponytail, lazy senior dev mode'))throw Error('Nested instructions leaked');
+if(!review){${options.changes ? "fs.writeFileSync('flow-change.txt','change '+calls.length);" : ''}${options.corrupt ? "fs.writeFileSync('AGENTS.md','removed markers');" : ''}
+console.log(JSON.stringify({type:'item.completed',item:{id:'tool',type:'command_execution',aggregated_output:'tool-secret-not-persisted',duration_ms:2}}));
+console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'Changed implementation; focused checks passed; limits disclosed'}}));
+console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:7,output_tokens:3,cached_input_tokens:5}}));${options.corrupt ? 'process.exit(7);' : ''}}
+else{${options.reviewChanges ? "fs.writeFileSync('flow-change.txt','changed by reviewer');" : ''}console.log(JSON.stringify({result:JSON.stringify({approved:true,summary:'verified',findings:[]}),usage:{input_tokens:5,output_tokens:2,cache_read_input_tokens:3}}));}
+`);
+  git(fixture.root, ['add', '.']); git(fixture.root, ['commit', '-m', 'Efficiency regression fixture']);
+  const report = () => JSON.parse(execFileSync(process.execPath, ['--import','tsx',path.join(packageRoot,'src/cli.ts'),'flow','report','--root',fixture.root,'--json'], { cwd: packageRoot, env: { ...process.env, CONTEXT_ENGINE_HOME: fixture.contextHome }, encoding: 'utf8' }));
+  return { ...fixture, capture, report };
+}
+
+test('flow hands off actual gate evidence and persists private tool/cache diagnostics', async () => {
+  const fixture = await efficiencyFixture({ changes: true });
+  const result = await runFlow({ ...fixture, json: true }); assert.equal(result.code, 0, result.stderr);
+  const calls = JSON.parse(await fs.readFile(fixture.capture, 'utf8'));
+  assert.equal(calls.length, 2);
+  assert.match(calls[0].prompt, /"testCommand"/);
+  assert.match(calls[1].prompt, /gate-proof: callers and contracts/);
+  assert.match(calls[1].prompt, /focused checks passed/);
+  assert.match(calls[1].prompt, /"testedState":"[a-f0-9]{64}"/);
+  assert.match(calls[0].prompt, /temporary Git diffs are bookkeeping/);
+  assert.match(await fs.readFile(path.join(fixture.root, 'nested/CLAUDE.md'), 'utf8'), /# Ponytail, lazy senior dev mode/);
+  const report = fixture.report();
+  assert.equal(report.totals.cachedInputTokens, 8);
+  assert.equal(report.steps[0].telemetry.tools.counts.command_execution, 1);
+  assert.equal(report.steps[0].telemetry.prompt.bytes, Buffer.byteLength(calls[0].prompt));
+  assert.ok(!JSON.stringify(report).includes('tool-secret-not-persisted'));
+  assert.equal(report.run.adapters.ponytailSource.orchestrationVersion, 2);
+});
+
+test('unchanged failure stops early while changed patches keep their correction budget', async () => {
+  for (const changes of [false, true]) {
+    const fixture = await efficiencyFixture({ gateFails: true, changes });
+    const result = await runFlow({ ...fixture, json: true }); assert.equal(result.code, 2, result.stderr);
+    const output = JSON.parse(result.stdout);
+    assert.equal(output.status, changes ? 'max_iterations' : 'stalled');
+    assert.equal(output.iterations, changes ? 4 : 2);
+    const calls = JSON.parse(await fs.readFile(fixture.capture, 'utf8'));
+    assert.equal(calls.length, changes ? 4 : 2); assert.ok(calls.every((call: { review: boolean }) => !call.review));
+    assert.match(calls[1].prompt, /same assertion failure/);
+    assert.match(calls[1].prompt, /"severity":"high"/);
+    await fs.access(output.patchPath); await fs.access(output.worktree);
+    assert.equal(await fs.readFile(path.join(fixture.root, 'flow-change.txt'), 'utf8'), 'original\n');
+  }
+});
+
+test('restoration and read-only review failures keep tokens and refuse promotion', async () => {
+  for (const options of [{ corrupt: true }, { reviewChanges: true }]) {
+    const fixture = await efficiencyFixture(options);
+    const result = await runFlow({ ...fixture, json: true }); assert.equal(result.code, 1);
+    assert.match(result.stderr, options.corrupt ? /restore Ponytail/ : /Reviewer changed/);
+    const report = fixture.report(); assert.equal(report.run.status, 'failed');
+    const failed = report.steps.find((step: { status: string }) => step.status === 'failed');
+    assert.equal(failed.inputTokens, options.corrupt ? 7 : 8);
+    assert.ok(failed.telemetry.prompt.sha256);
+    await fs.access(report.run.patchPath); await fs.access(report.run.worktreePath);
+    assert.equal(await fs.readFile(path.join(fixture.root, 'flow-change.txt'), 'utf8'), 'original\n');
+  }
+});
+
+test('a passing test command that changes the reviewed state cannot promote its unvalidated patch', async () => {
+  const fixture = await efficiencyFixture({ gateChanges: true });
+  const result = await runFlow({ ...fixture, json: true }); assert.equal(result.code, 2, result.stderr);
+  const output = JSON.parse(result.stdout); assert.equal(output.status, 'max_iterations');
+  assert.match(output.review.findings[0].message, /test command changed/);
+  const calls = JSON.parse(await fs.readFile(fixture.capture, 'utf8'));
+  assert.equal(calls.length, 1); assert.equal(calls[0].review, false);
+  assert.match(await fs.readFile(output.patchPath, 'utf8'), /changed by gate/);
+  assert.equal(await fs.readFile(path.join(fixture.root, 'flow-change.txt'), 'utf8'), 'original\n');
+});

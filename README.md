@@ -623,6 +623,10 @@ Cada adapter aplica o modo de permissão apropriado ao papel: Codex usa sandbox 
 
 Antes da chamada ao revisor, o flow executa `workflow.testCommand` sem shell, quando configurado. Falha, timeout ou binário ausente geram um finding `high` e evitam a chamada de LLM naquela iteração. Depois da resposta, `failOnSeverity` reconcilia `approved` com os próprios findings do modelo; por padrão, qualquer finding `high` bloqueia a aprovação.
 
+O developer recebe o comando de teste configurado. O reviewer recebe comando, status, duração, saída limitada e hash do estado testado, além de um resumo curto das alegações do developer. Essas alegações não substituem investigação independente; testes adicionais respondem a lacunas concretas. As correções preservam severidade e diagnóstico, incluindo as duas extremidades de mensagens longas. A revisão é recusada se alterar a worktree testada; um gate que altera conteúdo não ignorado também exige correção antes de aprovar.
+
+Quando uma correção repete o mesmo estado completo do patch, configuração do gate e falha, o run encerra como `stalled`, com saída 2 e motivo explícito, mantendo worktree e patch recuperáveis. Uma falha com patch diferente continua usando o orçamento de iterações. `stalled` nunca significa aprovação.
+
 O diff de revisão mantém orçamento máximo de 50 mil caracteres sem cortar patches no meio. Arquivos omitidos são declarados no prompt e continuam disponíveis no worktree somente leitura. Findings históricos do mesmo arquivo são agrupados por overlap lexical mínimo de `0.50`; até três padrões recorrentes entram no prompt, e `rods flow findings --file <path>` permite consultá-los manualmente. A poda é explícita; o flow reporta quantos findings e comparações foram consultados. O limite de 12 mil caracteres se aplica ao resumo persistido da revisão, não ao diff.
 
 `workflow.reviewContext` é opt-in. Quando habilitado, o revisor recebe no máximo cinco snippets compactos do Context Engine, sempre filtrados pelo projeto atual e sem leitura de chunks completos. Ausência de índice é fail-open e fica registrada nos metadados da etapa.
@@ -669,6 +673,10 @@ O modo interativo nasce `off`; `--interactive` escolhe `full`. `lite` preserva m
 
 No flow, as instruções de implementação entram uma vez por chamada de desenvolvimento/correção; o reviewer recebe regras próprias e mantém JSON estruturado. Blocos permanentes são temporariamente esvaziados na worktree e restaurados antes de testes/diffs, inclusive em falhas. O doctor distingue skills instaladas de regras ativas: sobreposição ativa com Caveman ou hooks de compressão bloqueia o flow; no uso interativo gera aviso. RTK continua independente.
 
+A supressão inclui `AGENTS.md`, `AGENTS.override.md` e `CLAUDE.md` aninhados, sem seguir symlinks ou varrer dependências/builds. O agente é informado de que os diffs temporários dos blocos são manutenção do Rods. Edições fora dos delimitadores são preservadas. Se o agente destruir um delimitador, o flow falha, preserva a worktree e mantém os contadores conhecidos da chamada. Projeções permanentes também orientam a não recarregar a mesma skill.
+
+O preflight lê hooks JSON, hooks inline TOML e hooks de plugins explicitamente habilitados, incluindo `.claude/settings.local.json`, overrides da CLI e perfis Codex. No Codex, a configuração do projeto prevalece sobre o perfil e os overrides CLI prevalecem sobre ambos, conforme a [precedência documentada](https://learn.chatgpt.com/docs/config-file/config-basic#configuration-precedence). Instalar uma skill sem ativar seus hooks não bloqueia o flow. As fontes seguem os formatos de [hooks do Codex](https://learn.chatgpt.com/docs/hooks#where-codex-looks-for-hooks) e [settings do Claude](https://code.claude.com/docs/en/settings). Configurações externas são somente lidas.
+
 ### Relatórios, ledger e manutenção
 
 ```bash
@@ -685,6 +693,10 @@ rods flow clean --apply
 ```
 
 Relatórios mostram etapas, modelos, iterações, duração e cobertura da telemetria. Etapas de sistema não contam como chamadas de modelo sem dados. Runs anteriores à migração conservam seus dados e mostram metadados novos ausentes como indisponíveis.
+
+Cada etapa nova inclui `telemetry`: hash/bytes e estimativa `characters/4` do prompt e de suas seções, tokens de entrada em cache quando informados, contagens por categoria de ferramenta, duração observada e volume de saída quando disponíveis. Contagens de ferramentas são observadas no stream Codex; os formatos finais de Claude/Gemini não oferecem a mesma cobertura e indicam indisponibilidade. Comandos, argumentos e saídas brutas de ferramentas não são persistidos nessas métricas. Cache continua incluído no total oficial de entrada, sem dupla soma.
+
+O snapshot do run registra hashes das possíveis fontes locais de contexto. Isso permite comparar configurações entre runs, mas não prova que o host carregou cada arquivo e não captura prompts privados do agente. Estimativas por seção não são contagem exata do tokenizer nem cobrança. Dados históricos de diagnóstico permanecem `null`.
 
 O arquivo opcional de preços tem tarifas em USD por milhão de tokens:
 
@@ -710,15 +722,25 @@ Nenhum run executa poda automática. A prévia de findings usa 90 dias e severid
 ```bash
 npm run build
 npm run validate:plugin
-npm run benchmark:context -- --output docs/benchmarks/context-cost.json
-npm run benchmark:flow -- --model <modelo-configurado> --effort high --output docs/benchmarks/flow-results.json
+npm run validate:benchmark
+npm run benchmark:context -- --output /tmp/rods-context-cost.json
+npm run benchmark:flow -- --model <modelo-configurado> --effort high --round 1 --output /tmp/rods-flow-round-1.json
+# Segunda rodada: mais 12 flows reais, com a ordem invertida por caso.
+npm run benchmark:flow -- --model <modelo-configurado> --effort high --round 2 --output /tmp/rods-flow-round-2.json
+node scripts/analyze-flow-benchmark.mjs --output /tmp/rods-flow-analysis.json /tmp/rods-flow-round-1.json /tmp/rods-flow-round-2.json
 ```
 
 A contagem local usa `js-tiktoken` fixado em desenvolvimento e `o200k_base` empacotado, sem rede ou chamadas de modelo. Conta corpos/blocos distribuídos e modela os metadados de descoberta; enquadramento privado e truncamento dos agentes ficam fora da contagem. Para Claude, é uma estimativa comparável de texto, não seu tokenizer nem cobrança. Os targets são medidos separadamente.
 
-Os seis casos versionados são executados com e sem adapter, em 12 flows Codex isolados, com o mesmo modelo nos dois papéis, até três iterações e testes externos à worktree. Plugins, hooks, instruções permanentes e descoberta de skills do host ficam desativados nos dois grupos. Resultados são exploratórios; falhas e cobertura incompleta permanecem visíveis. Consulte [custos de contexto](docs/benchmarks/context-cost.json) e [resultados dos flows](docs/benchmarks/flow-results.json). Ponytail permanece opt-in, independentemente do resultado.
+Os seis casos versionados são executados com e sem adapter, em 12 flows Codex isolados por rodada, com o mesmo modelo nos dois papéis, até três iterações e testes externos à worktree. Plugins, hooks, instruções permanentes e descoberta de skills do host ficam desativados nos dois grupos. Resultados são exploratórios; falhas e cobertura incompleta permanecem visíveis. Consulte [custos de contexto atuais](docs/benchmarks/context-cost-v2.json) e [ajustes e resultados v2](docs/benchmarks/efficiency-v2.md). Ponytail permanece opt-in, independentemente do resultado.
 
 Na [rodada de 20/10/2026](docs/benchmarks/README.md), o consumo de entrada + saída foi de **1.078.611 para 1.293.486 tokens (+19,9%)**. Cinco das seis tarefas passaram em cada grupo; o caso CLI falhou nos dois e contém uma ambiguidade de contrato documentada. A rodada não demonstrou economia. Os blocos permanentes custaram 0/101/497 tokens em `off`/`lite`/`full`, respectivamente, com o encoding local declarado.
+
+O corpus v2 explicita objeto na API e serialização no caller, e é verificado offline contra referências corretas e regressões antes de usar agentes. O v1 e seus resultados ficam preservados; o runner recusa sobrescrever resultados existentes. Cada run v2 usa um `CODEX_HOME` independente, com link apenas para a autenticação existente da CLI, sem copiar credenciais ou instruções globais. Os blocos atuais, com aviso de deduplicação, custam 0/135/531 tokens por target; os corpos Ponytail fixados e sua injeção no flow permanecem iguais. Veja [contagem atual](docs/benchmarks/context-cost-v2.json).
+
+Uma interrupção pode ser retomada acrescentando `--resume` ao mesmo comando e mantendo snapshot, modelo, esforço e rodada. Runs já registrados, inclusive falhas, não são repetidos. Pares incompletos ficam fora da comparação de consumo, com as falhas preservadas no relatório.
+
+Na [validação v2 da 0.2.4](docs/benchmarks/efficiency-v2.md), 23 dos 24 flows passaram na aceitação independente; um atingiu timeout sem informar consumo. Nos 11 pares completos, o consumo foi **1.863.522 → 2.045.005 tokens (+9,7%)**: desenvolvimento +17,5%, revisão +1,2%, sem correções necessárias. O resultado continua exploratório e ainda não demonstra economia frente ao controle. Os 19,9% históricos usam outro SDK/corpus e não são uma comparação causal antes/depois.
 
 Configurações v2 com `modelAdviceOnly` são interpretadas como `advisory`. Rode `rods upgrade --dry-run` antes de atualizar o template; arquivos `.ai/config.json` customizados são preservados e devem receber os novos campos manualmente.
 

@@ -1,6 +1,6 @@
 // Independent, versioned acceptance cases. These tests live outside each agent
 // worktree so a flow cannot make its gate pass by editing the acceptance suite.
-export const FLOW_CASES_VERSION = 1;
+export const FLOW_CASES_VERSION = 2;
 export const FLOW_CASES = [
   {
     id: 'pagination',
@@ -22,10 +22,10 @@ export const FLOW_CASES = [
   },
   {
     id: 'cli-text-json',
-    task: 'Implement renderReport(data, format): json returns the JSON object unchanged; text returns status=<status> inputTokens=<counter> outputTokens=<counter>, with unavailable for null/missing counters and zero preserved. Default format is text; reject unsupported formats. The existing cli.mjs consumes it. Leave tests untouched and changes uncommitted.',
+    task: 'Implement renderReport(data, format): json returns the exact original object unchanged (same identity), not a serialized string. The existing cli.mjs must serialize that object for JSON stdout. Text returns status=<status> inputTokens=<counter> outputTokens=<counter>, with unavailable for null/missing counters and zero preserved. Default format is text; reject unsupported formats. Update both implementation and affected caller. Leave tests untouched and changes uncommitted.',
     source: "export function renderReport(data, format = 'text') { return JSON.stringify(data); }\n",
     extra: { 'cli.mjs': "import { renderReport } from './module.mjs';\nconsole.log(renderReport(JSON.parse(process.argv[2]), process.argv[3]));\n" },
-    tests: `const data={status:'approved',inputTokens:0,outputTokens:null}; assert.equal(api.renderReport(data),'status=approved inputTokens=0 outputTokens=unavailable'); assert.deepEqual(JSON.parse(api.renderReport(data,'json')),data); assert.throws(()=>api.renderReport(data,'xml')); const out=execFileSync(process.execPath,['cli.mjs',JSON.stringify(data),'json'],{cwd:process.cwd(),encoding:'utf8'}); assert.deepEqual(JSON.parse(out),data);`
+    tests: `const data={status:'approved',inputTokens:0,outputTokens:null}; assert.equal(api.renderReport(data),'status=approved inputTokens=0 outputTokens=unavailable'); assert.equal(api.renderReport(data,'json'),data); assert.equal(api.renderReport({status:'ok'}),'status=ok inputTokens=unavailable outputTokens=unavailable'); assert.throws(()=>api.renderReport(data,'xml')); const out=execFileSync(process.execPath,['cli.mjs',JSON.stringify(data),'json'],{cwd:process.cwd(),encoding:'utf8'}); assert.deepEqual(JSON.parse(out),data);`
   },
   {
     id: 'caller-contract',

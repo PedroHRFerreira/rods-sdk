@@ -18,8 +18,9 @@ export function flowReport(run: IFlowRun, steps: IFlowStep[], prices?: FlowPrice
     const cost = isLlm && rate && step.inputTokens !== null && step.outputTokens !== null
       ? (step.inputTokens * rate.inputPerMillion + step.outputTokens * rate.outputPerMillion) / 1_000_000 : null;
     if (cost !== null) { pricedSteps++; knownEstimatedCostUsd += cost; }
-    return { ...step, isLlm, estimatedCostUsd: cost };
+    return { ...step, telemetryJson: undefined, telemetry: step.telemetryJson == null ? null : JSON.parse(step.telemetryJson), isLlm, estimatedCostUsd: cost };
   });
+  const cached = detailed.filter(step => step.isLlm && Number.isSafeInteger(step.telemetry?.cachedInputTokens) && step.telemetry.cachedInputTokens >= 0);
   return {
     run: { ...run, adapters: run.adaptersJson === null ? null : JSON.parse(run.adaptersJson), adaptersJson: undefined },
     steps: detailed,
@@ -30,6 +31,10 @@ export function flowReport(run: IFlowRun, steps: IFlowStep[], prices?: FlowPrice
       knownOutputTokens: llm.reduce((sum, step) => sum + (step.outputTokens ?? 0), 0),
       llmSteps: llm.length, completeSteps, unavailableSteps: llm.length - completeSteps,
       telemetryCoverage: llm.length ? completeSteps / llm.length : null,
+      knownCachedInputTokens: cached.length ? cached.reduce((sum, step) => sum + step.telemetry.cachedInputTokens, 0) : null,
+      cachedInputTokens: llm.length && cached.length === llm.length ? cached.reduce((sum, step) => sum + step.telemetry.cachedInputTokens, 0) : null,
+      cachedTelemetrySteps: cached.length,
+      toolTelemetrySteps: detailed.filter(step => step.isLlm && step.telemetry?.tools?.available).length,
       estimatedCostUsd: prices && llm.length && pricedSteps === llm.length ? knownEstimatedCostUsd : null,
       knownEstimatedCostUsd: pricedSteps ? knownEstimatedCostUsd : null,
       pricedSteps

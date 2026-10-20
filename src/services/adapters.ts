@@ -7,6 +7,7 @@ import { copyFileIfAllowed, pathExists, writeTemplateFile, type IFileWriteResult
 import { sha256 } from '../utils/hash.js';
 import { PONYTAIL_VERSION, type PonytailMode } from './ponytail-content.js';
 import { syncPonytailInstructions, validatePonytailProjection, PONYTAIL_START } from './ponytail.js';
+import { activeCompressionConflict } from './compression-conflicts.js';
 
 export const ADAPTER_NAMES = ['rtk', 'claude-mem', 'caveman', 'ponytail'] as const;
 export const ADAPTER_TARGET_IDS = ['codex', 'claude'] as const;
@@ -300,25 +301,10 @@ export async function setPonytailMode(root: string, mode: PonytailMode): Promise
 export async function ponytailConflict(root: string, config: IGovernanceConfig, targets: AdapterTarget[] = [...ADAPTER_TARGET_IDS], codexHome?: string): Promise<string> {
   if (!config.adapters.ponytail.enabled && (config.adapters.ponytail.interactiveMode ?? 'off') === 'off') return 'none';
   if (config.adapters.caveman.enabled) return 'ponytail overlaps with enabled caveman';
-  const files = targets.flatMap((target) => target === 'codex'
-    ? [path.join(root, '.codex', 'hooks.json'), path.join(codexHome ?? process.env.CODEX_HOME ?? path.join(os.homedir(), '.codex'), 'hooks.json')]
-    : [path.join(root, '.claude', 'settings.json'), path.join(os.homedir(), '.claude', 'settings.json')]);
-  for (const file of files) {
-    const text = await readText(file);
-    if (!text.trim()) continue;
-    let value: unknown;
-    try { value = JSON.parse(text); } catch { throw new Error(`Cannot inspect active hooks: invalid JSON at ${file}`); }
-    const commands: string[] = [];
-    const visit = (item: unknown): void => {
-      if (!item || typeof item !== 'object') return;
-      if (Array.isArray(item)) { for (const child of item) visit(child); return; }
-      const record = item as Record<string, unknown>;
-      if (record.disabled === true || record.enabled === false) return;
-      if (typeof record.command === 'string') commands.push(record.command);
-      for (const [key, child] of Object.entries(record)) if (key !== 'command') visit(child);
-    };
-    visit((value as { hooks?: unknown })?.hooks);
-    if (commands.some((command) => /(?:caveman|ponytail)/i.test(command))) return `ponytail overlaps with active compression hook in ${file}`;
+  for (const target of targets) {
+    const args = config.targets[target]?.execution?.args ?? [];
+    const conflict = await activeCompressionConflict(root, target, codexHome, args);
+    if (conflict !== 'none') return conflict;
   }
   return 'none';
 }
