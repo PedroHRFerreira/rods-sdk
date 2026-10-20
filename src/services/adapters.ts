@@ -5,8 +5,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { copyFileIfAllowed, pathExists, writeTemplateFile, type IFileWriteResult } from './scaffold.js';
 import { sha256 } from '../utils/hash.js';
+import { PONYTAIL_VERSION, type PonytailMode } from './ponytail-content.js';
+import { syncPonytailInstructions, validatePonytailProjection, PONYTAIL_START } from './ponytail.js';
 
-export const ADAPTER_NAMES = ['rtk', 'claude-mem', 'caveman'] as const;
+export const ADAPTER_NAMES = ['rtk', 'claude-mem', 'caveman', 'ponytail'] as const;
 export const ADAPTER_TARGET_IDS = ['codex', 'claude'] as const;
 export const AGENT_TARGET_IDS = ['codex', 'claude', 'gemini'] as const;
 
@@ -30,6 +32,7 @@ export interface IWorkflowTestCommand {
 export interface IAdapterState {
   enabled: boolean;
   mode?: string;
+  interactiveMode?: PonytailMode;
 }
 
 export interface IGovernanceConfig {
@@ -159,6 +162,15 @@ const ADAPTERS: Record<AdapterName, IAdapterDefinition> = {
     configTerms: ['caveman'],
     hookTerms: ['caveman'],
     mcpTerms: ['caveman-shrink']
+  },
+  ponytail: {
+    name: 'ponytail',
+    phase: 'agent-output',
+    description: 'Opt-in compact implementation and connected-code review; bundled MIT instructions, no external hooks.',
+    codexSetup: 'rods adapter enable ponytail',
+    configTerms: ['rods:ponytail', 'ponytail'],
+    hookTerms: [],
+    mcpTerms: []
   }
 };
 
@@ -218,8 +230,9 @@ export function isAdapterName(input: string): input is AdapterName {
 export async function enableAdapter(
   root: string,
   adapterName: AdapterName,
-  options: { force?: boolean } = {}
+  options: { force?: boolean; interactive?: boolean } = {}
 ): Promise<IAdapterEnableResult> {
+  if (options.interactive && adapterName !== 'ponytail') throw new Error('--interactive is supported only for ponytail');
   const resolvedRoot = path.resolve(root);
   const config = await loadGovernanceConfig(resolvedRoot);
   config.adapters[adapterName] = {
@@ -229,6 +242,9 @@ export async function enableAdapter(
 
   if (adapterName === 'caveman') {
     config.adapters.caveman.mode = config.adapters.caveman.mode ?? 'opt-in';
+  }
+  if (adapterName === 'ponytail' && options.interactive && (!config.adapters.ponytail.interactiveMode || config.adapters.ponytail.interactiveMode === 'off')) {
+    config.adapters.ponytail.interactiveMode = 'full';
   }
 
   const configPath = await saveGovernanceConfig(resolvedRoot, config);
@@ -254,7 +270,57 @@ export async function syncAdapters(
     throw new Error(`Unsupported adapter target: ${target}`);
   }
 
-  return definition.syncFn(resolvedRoot, options);
+  const result = await definition.syncFn(resolvedRoot, options);
+  if (result.status === 'synced') {
+    const config = await loadGovernanceConfig(resolvedRoot);
+    const projection = await syncPonytailInstructions(resolvedRoot, target, config.adapters.ponytail.enabled ? config.adapters.ponytail.interactiveMode ?? 'off' : 'off');
+    // Do not advertise a non-existent file when interactive mode is off.
+    if (projection.status !== 'skipped') result.files.push(projection);
+  }
+  return result;
+}
+
+export async function setPonytailMode(root: string, mode: PonytailMode): Promise<{ mode: PonytailMode; files: IFileWriteResult[] }> {
+  const config = await loadGovernanceConfig(root);
+  if (mode !== 'off' && !config.adapters.ponytail.enabled) throw new Error('Enable the adapter first: rods adapter enable ponytail');
+  config.adapters.ponytail.interactiveMode = mode;
+  // Validate every affected file before changing any projection or configuration.
+  const targets: AdapterTarget[] = [];
+  for (const target of ADAPTER_TARGET_IDS) {
+    const text = await readText(path.join(root, target === 'codex' ? 'AGENTS.md' : 'CLAUDE.md'));
+    if (config.targets[target].enabled || text.includes(PONYTAIL_START)) targets.push(target);
+  }
+  const files: IFileWriteResult[] = [];
+  for (const target of targets) await validatePonytailProjection(root, target, mode);
+  for (const target of targets) files.push(await syncPonytailInstructions(root, target, mode));
+  await saveGovernanceConfig(root, config);
+  return { mode, files };
+}
+
+export async function ponytailConflict(root: string, config: IGovernanceConfig, targets: AdapterTarget[] = [...ADAPTER_TARGET_IDS], codexHome?: string): Promise<string> {
+  if (!config.adapters.ponytail.enabled && (config.adapters.ponytail.interactiveMode ?? 'off') === 'off') return 'none';
+  if (config.adapters.caveman.enabled) return 'ponytail overlaps with enabled caveman';
+  const files = targets.flatMap((target) => target === 'codex'
+    ? [path.join(root, '.codex', 'hooks.json'), path.join(codexHome ?? process.env.CODEX_HOME ?? path.join(os.homedir(), '.codex'), 'hooks.json')]
+    : [path.join(root, '.claude', 'settings.json'), path.join(os.homedir(), '.claude', 'settings.json')]);
+  for (const file of files) {
+    const text = await readText(file);
+    if (!text.trim()) continue;
+    let value: unknown;
+    try { value = JSON.parse(text); } catch { throw new Error(`Cannot inspect active hooks: invalid JSON at ${file}`); }
+    const commands: string[] = [];
+    const visit = (item: unknown): void => {
+      if (!item || typeof item !== 'object') return;
+      if (Array.isArray(item)) { for (const child of item) visit(child); return; }
+      const record = item as Record<string, unknown>;
+      if (record.disabled === true || record.enabled === false) return;
+      if (typeof record.command === 'string') commands.push(record.command);
+      for (const [key, child] of Object.entries(record)) if (key !== 'command') visit(child);
+    };
+    visit((value as { hooks?: unknown })?.hooks);
+    if (commands.some((command) => /(?:caveman|ponytail)/i.test(command))) return `ponytail overlaps with active compression hook in ${file}`;
+  }
+  return 'none';
 }
 
 async function syncCodexTarget(root: string, options: IAdapterSyncOptions): Promise<IAdapterSyncResult> {
@@ -390,6 +456,7 @@ export async function doctorAdapters(
   const config = await loadGovernanceConfig(resolvedRoot);
   const integrationState = await definition.doctorFn(resolvedRoot, options);
   const reports: IAdapterDoctorReport[] = [];
+  const conflict = await ponytailConflict(resolvedRoot, config, [target], options.codexHome);
 
   for (const adapter of listAdapters()) {
     const checks = await runAdapterChecks(adapter, {
@@ -397,7 +464,7 @@ export async function doctorAdapters(
       timeoutMs: options.timeoutMs
     });
     const versionCheck = checks.find((check) => check.command === formatCommand(adapter.binary, adapter.versionArgs));
-    const installed = checks.some((check) => check.ok) || detectTerms(integrationState.externalText, adapter.configTerms);
+    const installed = adapter.name === 'ponytail' || checks.some((check) => check.ok) || detectTerms(integrationState.externalText, adapter.configTerms);
     const enabled = config.adapters[adapter.name]?.enabled ?? false;
     const configDetected = enabled || detectTerms(integrationState.allText, adapter.configTerms);
     const hooksDetected = detectTerms(integrationState.hooksText, adapter.hookTerms);
@@ -407,11 +474,11 @@ export async function doctorAdapters(
       name: adapter.name,
       enabled,
       installed,
-      version: versionCheck?.ok ? versionCheck.output : undefined,
+      version: adapter.name === 'ponytail' ? PONYTAIL_VERSION : versionCheck?.ok ? versionCheck.output : undefined,
       configDetected,
       hooksDetected,
       mcpDetected,
-      conflict: detectConflict(adapter, integrationState),
+      conflict: adapter.name === 'ponytail' || adapter.name === 'caveman' ? conflict : 'none',
       lifecycleHooksDetected: detectTerms(integrationState.hooksText, ['rods hook run']),
       capabilitiesDetected: detectTerms(integrationState.projectText, [`harness: ${target}`]),
       checks
@@ -497,7 +564,8 @@ function createDefaultConfig(root: string): IGovernanceConfig {
     adapters: {
       rtk: { enabled: true },
       'claude-mem': { enabled: false },
-      caveman: { enabled: false, mode: 'opt-in' }
+      caveman: { enabled: false, mode: 'opt-in' },
+      ponytail: { enabled: false, interactiveMode: 'off' }
     },
     escalation: {
       enabled: true,
@@ -646,12 +714,18 @@ async function writeLifecycleHooks(root: string, target: AdapterTarget): Promise
   const command = `rods hook run --target ${target}`;
   const events = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PreCompact', 'PostCompact'];
   for (const event of events) {
-    const groups = Array.isArray(hooks[event]) ? hooks[event].filter((group) => !containsHookCommand(group, command)) : [];
-    const group: Record<string, unknown> = {
-      hooks: [{ type: 'command', command, timeout: event === 'UserPromptSubmit' ? 30 : 60, statusMessage: 'Rods escalation' }]
-    };
-    if (event === 'PreToolUse' || event === 'PostToolUse') group.matcher = 'Bash|apply_patch|Edit|Write';
-    hooks[event] = [...groups, group];
+    const existing = Array.isArray(hooks[event]) ? hooks[event] : [];
+    const groups = existing.flatMap((group) => {
+      if (!isRecord(group) || !Array.isArray(group.hooks)) return [group];
+      const remaining = group.hooks.filter((hook) => !isRecord(hook) || hook.command !== command);
+      return remaining.length ? [{ ...group, hooks: remaining }] : [];
+    });
+    if (event === 'UserPromptSubmit') {
+      groups.push({
+        hooks: [{ type: 'command', command, timeout: 30, statusMessage: 'Rods escalation' }]
+      });
+    }
+    hooks[event] = groups;
   }
   await fs.mkdir(path.dirname(hookPath), { recursive: true });
   await fs.writeFile(hookPath, `${JSON.stringify({ ...current, hooks }, null, 2)}\n`);
@@ -729,10 +803,6 @@ function detectTerms(text: string, terms: string[]): boolean {
 
   const normalized = text.toLowerCase();
   return terms.some((term) => normalized.includes(term.toLowerCase()));
-}
-
-function detectConflict(_adapter: IAdapterDefinition, _state: ITargetIntegrationState): string {
-  return 'none';
 }
 
 function formatCommand(binary: string | undefined, args: string[] | undefined): string {

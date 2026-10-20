@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { renderPonytailBlock } from '../src/services/ponytail.js';
+import { PONYTAIL_FULL, PONYTAIL_REVIEW } from '../src/services/ponytail-content.js';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -96,4 +98,62 @@ test('flow removes the temporary worktree when database initialization fails', a
   const result = await runFlow({ root: fixture.root, contextHome: invalidHome, json: false });
   assert.notEqual(result.code, 0);
   assert.equal(git(fixture.root, ['worktree', 'list', '--porcelain']).split('\n').filter((line) => line.startsWith('worktree ')).length, 1);
+});
+
+test('Ponytail flow injects each role once across corrections, suppresses permanent blocks and persists iterations and debt', async () => {
+  const fixture = await flowFixture();
+  const captures = path.join(fixture.contextHome, 'calls.json');
+  const configPath = path.join(fixture.root, '.ai/config.json');
+  const config = JSON.parse(await fs.readFile(configPath, 'utf8'));
+  config.adapters = { ponytail: { enabled: true, interactiveMode: 'full' } };
+  config.workflow.maxIterations = 2;
+  await fs.writeFile(configPath, JSON.stringify(config));
+  const instructions = 'Custom rules\n' + renderPonytailBlock('full');
+  for (const name of ['AGENTS.md', 'CLAUDE.md']) await fs.writeFile(path.join(fixture.root, name), instructions);
+  await fs.writeFile(path.join(fixture.root, 'fake-agent'), `#!/usr/bin/env node
+const fs=require('node:fs');
+const capture=${JSON.stringify(captures)};
+const args=process.argv.slice(2); const review=args[0]!=='exec';
+const prompt=review?args.at(-1):fs.readFileSync(0,'utf8');
+const calls=fs.existsSync(capture)?JSON.parse(fs.readFileSync(capture,'utf8')):[];
+calls.push({review,prompt,agents:fs.readFileSync('AGENTS.md','utf8'),claude:fs.readFileSync('CLAUDE.md','utf8')});
+fs.writeFileSync(capture,JSON.stringify(calls));
+if(!review) { fs.writeFileSync('flow-change.txt','changed by ponytail\\n'); fs.writeFileSync('shortcut.ts','// shortcut: 100 items, upgrade beyond 100\\n'); console.log(JSON.stringify({type:'item.completed',item:{type:'agent_message',text:'done'}})); console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:11,output_tokens:4}})); }
+else { const approved=calls.filter(x=>x.review).length>1; console.log(JSON.stringify({result:JSON.stringify({approved,summary:approved?'ok':'correct',findings:approved?[]:[{severity:'low',message:'Correct the implementation',file:'flow-change.txt'}]}),usage:{input_tokens:9,output_tokens:3}})); }
+`);
+  git(fixture.root, ['add', '.']); git(fixture.root, ['commit', '-m', 'Enable interactive Ponytail fixture']);
+  const result = await runFlow({ ...fixture, json: true });
+  assert.equal(result.code, 0, result.stderr);
+  const calls = JSON.parse(await fs.readFile(captures, 'utf8')) as Array<{ review: boolean; prompt: string; agents: string; claude: string }>;
+  assert.equal(calls.length, 4);
+  for (const call of calls) {
+    assert.ok(!call.agents.includes(PONYTAIL_FULL)); assert.ok(!call.claude.includes(PONYTAIL_FULL));
+    const expected = call.review ? PONYTAIL_REVIEW : PONYTAIL_FULL;
+    assert.equal(call.prompt.split(expected).length, 2);
+    if (call.review) assert.ok(!call.prompt.includes(PONYTAIL_FULL));
+  }
+  assert.equal(await fs.readFile(path.join(fixture.root, 'AGENTS.md'), 'utf8'), instructions);
+  const env = { ...process.env, CONTEXT_ENGINE_HOME: fixture.contextHome };
+  const report = JSON.parse(execFileSync(process.execPath, ['--import','tsx',path.join(packageRoot,'src/cli.ts'),'flow','report','--root',fixture.root,'--json'], { cwd: packageRoot, env, encoding: 'utf8' }));
+  assert.equal(report.totals.iterations, 2); assert.equal(report.totals.completeSteps, 4);
+  assert.deepEqual(report.steps.map((step: { iteration: number }) => step.iteration), [1,1,1,2,2,2]);
+  const ledger = JSON.parse(execFileSync(process.execPath, ['--import','tsx',path.join(packageRoot,'src/cli.ts'),'flow','findings','--source','shortcut','--root',fixture.root,'--json'], { cwd: packageRoot, env, encoding: 'utf8' }));
+  assert.equal(ledger.shortcuts.length, 1); assert.equal(ledger.shortcuts[0].noTrigger, false);
+  const prune = JSON.parse(execFileSync(process.execPath, ['--import','tsx',path.join(packageRoot,'src/cli.ts'),'flow','findings','prune','--root',fixture.root,'--dry-run','--json'], { cwd: packageRoot, env, encoding: 'utf8' }));
+  assert.equal(prune.dryRun, true); assert.equal(prune.deleted, 0);
+});
+
+test('flow rejects active Caveman overlap before making a worktree while interactive doctor only warns', async () => {
+  const fixture = await flowFixture(); const configPath = path.join(fixture.root, '.ai/config.json');
+  const config = JSON.parse(await fs.readFile(configPath, 'utf8'));
+  config.adapters = { ponytail: { enabled: true }, caveman: { enabled: true } };
+  await fs.writeFile(configPath, JSON.stringify(config));
+  const before = git(fixture.root, ['worktree', 'list', '--porcelain']);
+  const result = await runFlow({ ...fixture, json: true });
+  assert.equal(result.code, 1); assert.match(result.stderr, /preflight refused/);
+  assert.equal(git(fixture.root, ['worktree', 'list', '--porcelain']), before);
+  const bin = path.join(fixture.contextHome, 'bin'); await fs.mkdir(bin);
+  await fs.writeFile(path.join(bin, 'caveman-shrink'), '#!/bin/sh\nprintf "caveman test\\n"\n', { mode: 0o755 });
+  const doctor = execFileSync(process.execPath, ['--import','tsx',path.join(packageRoot,'src/cli.ts'),'adapter','doctor','--target','codex',fixture.root], { cwd: packageRoot, env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, CODEX_HOME: fixture.contextHome }, encoding: 'utf8', stdio: ['ignore','pipe','pipe'] });
+  assert.match(doctor, /conflict="ponytail overlaps with enabled caveman"/);
 });

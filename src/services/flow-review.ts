@@ -8,7 +8,7 @@ import type { IWorkflowTestCommand } from './adapters.js';
 import { compactStackTrace } from './formatting-compact.js';
 import { lexicalOverlap, normalizeQuestion } from './qa.js';
 
-export const REVIEW_DIFF_BUDGET = 12_000;
+export const REVIEW_DIFF_BUDGET = 50_000;
 export const FINDING_OVERLAP_THRESHOLD = 0.5;
 
 export interface ITestGateResult {

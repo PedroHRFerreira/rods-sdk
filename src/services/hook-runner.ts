@@ -23,6 +23,7 @@ export async function createHookResponse(target: AdapterTarget, input: IHookInpu
   const result = classifyTask({
     task: input.prompt ?? '',
     root,
+    preExecution: true,
     policy: await loadComplexityPolicy(root)
   });
   const advice = createModelAdvice(result);

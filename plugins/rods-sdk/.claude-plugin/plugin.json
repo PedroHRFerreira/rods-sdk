@@ -1,0 +1,12 @@
+{
+  "name": "rods-sdk",
+  "version": "0.2.3",
+  "description": "Project skills, repository context, and opt-in Ponytail implementation, review and debt.",
+  "author": {
+    "name": "Pedro Henrique Ferreira",
+    "url": "https://github.com/PedroHRFerreira"
+  },
+  "homepage": "https://github.com/PedroHRFerreira/rods-sdk",
+  "repository": "https://github.com/PedroHRFerreira/rods-sdk",
+  "license": "MIT"
+}

@@ -11,7 +11,7 @@ test('adapter catalog excludes context-mode and keeps rtk as the default adapter
 
   assert.deepEqual(
     adapters.map((adapter) => adapter.name),
-    ['rtk', 'claude-mem', 'caveman']
+    ['rtk', 'claude-mem', 'caveman', 'ponytail']
   );
   const targets = listAdapterTargets();
 
@@ -170,8 +170,8 @@ test('syncAdapters merges lifecycle hooks idempotently and preserves user hooks'
   };
   const sessionHooks = hooks.hooks.SessionStart.flatMap((group) => group.hooks.map((hook) => hook.command));
   assert.ok(sessionHooks.includes('echo user-hook'));
-  assert.equal(sessionHooks.filter((command) => command === 'rods hook run --target codex').length, 1);
-  assert.ok(hooks.hooks.UserPromptSubmit);
+  assert.equal(sessionHooks.filter((command) => command === 'rods hook run --target codex').length, 0);
+  assert.equal(hooks.hooks.UserPromptSubmit.flatMap((group) => group.hooks).filter((hook) => hook.command === 'rods hook run --target codex').length, 1);
 });
 
 test('doctorAdapters reports binary checks and Codex configuration signals', async () => {

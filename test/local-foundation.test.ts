@@ -735,7 +735,8 @@ test("Linux network confinement wraps a process with a private loopback runtime 
       allowedEndpoints: ["http://127.0.0.1:11434/v1"],
     },
     {
-      command: process.execPath,
+      // The runner is mocked as Linux; the host Node path may be on macOS.
+      command: "/usr/bin/node",
       args: ["--version"],
       cwd: process.cwd(),
       timeoutMs: 1_000,
@@ -765,6 +766,7 @@ test("Linux network confinement wraps a process with a private loopback runtime 
   assert.ok(requests[2]!.args?.includes("--unshare-net"));
   assert.ok(requests[2]!.args?.includes("--clearenv"));
   assert.ok(requests[2]!.args?.includes("/run/rods/runtime.sock"));
+  assert.ok(requests[2]!.args?.includes("/usr/bin/node"));
   assert.ok(requests[2]!.args?.includes('ip link set lo up && exec "$@"'));
   assert.deepEqual(confined.proof.allowedEndpoints, ["http://127.0.0.1:11434/v1"]);
   assert.equal(confined.proof.externalConnectionsSucceeded, 0);

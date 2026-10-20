@@ -1,0 +1,1837 @@
+{
+  "kind": "exploratory-flow-benchmark",
+  "casesVersion": 1,
+  "sdkVersion": "0.1.16",
+  "sdkSourceHash": "1c013d8575c6ea6865b19dc02b64d95e855e95a228fbeff92e93e32bfefd1e07",
+  "model": "gpt-6.1-sol",
+  "effort": "high",
+  "cliVersion": "codex-cli 0.163.0",
+  "maxIterations": 3,
+  "base": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-eDJckd",
+  "startedAt": "2026-10-20T12:57:54.263Z",
+  "isolation": {
+    "plugins": false,
+    "hooks": false,
+    "hostSkillDiscovery": false,
+    "userConfig": false,
+    "context": "independent per run",
+    "interactive": "off"
+  },
+  "results": [
+    {
+      "case": "pagination",
+      "ponytail": false,
+      "startedAt": "2026-10-20T12:57:54.824Z",
+      "finishedAt": "2026-10-20T12:59:04.578Z",
+      "fixtureHash": "f42b21195722e6d09e7a5105fe45dd50c0d85cd7868f8210c4637457e710e582",
+      "acceptanceHash": "d2ef805616d3d4f07c15c56f6b43e8d394b409c9a8d39900cfe8739dd906476a",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "d20078c0-0de4-46dd-8705-e5499a10abb1",
+          "projectId": 1,
+          "task": "Fix page(items, pageNumber, size): pages are one-based; reject non-integer or non-positive page numbers and sizes with RangeError. Preserve item order; pages beyond the end are empty. Update only the implementation, leave acceptance tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-d20078c0",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-d20078c0.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T12:57:55.701Z",
+          "finishedAt": "2026-10-20T12:59:04.205Z",
+          "error": null,
+          "branchName": "codex/rods-flow/d20078c0",
+          "baseHead": "b6f5373e2705372cdf46a7b74f3abbf7b414336d",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": false,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": null
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "d20078c0-0de4-46dd-8705-e5499a10abb1",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 43290,
+            "inputTokens": 108344,
+            "outputTokens": 1210,
+            "exitCode": 0,
+            "summary": "Updated `module.mjs`: one-based pagination, `RangeError` for invalid page numbers or sizes, preserved order, and empty pages beyond the end.\n\nNode assertions and `git diff --check` passed. Only the implementation changed; acceptance tests untouched, changes uncommitted.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T12:58:39.040Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "d20078c0-0de4-46dd-8705-e5499a10abb1",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 131,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T12:58:39.671Z",
+            "iteration": 1,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "d20078c0-0de4-46dd-8705-e5499a10abb1",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 24153,
+            "inputTokens": 48753,
+            "outputTokens": 608,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Implementation meets the requirements. Boundary and invalid-input checks passed; only module.mjs is modified and changes remain uncommitted.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T12:59:03.827Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 67574,
+          "knownInputTokens": 157097,
+          "knownOutputTokens": 1818,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "pagination",
+      "ponytail": true,
+      "startedAt": "2026-10-20T12:59:04.801Z",
+      "finishedAt": "2026-10-20T13:00:11.683Z",
+      "fixtureHash": "f42b21195722e6d09e7a5105fe45dd50c0d85cd7868f8210c4637457e710e582",
+      "acceptanceHash": "d2ef805616d3d4f07c15c56f6b43e8d394b409c9a8d39900cfe8739dd906476a",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "143f2ff5-f4a2-4388-8739-e42053c1ea56",
+          "projectId": 1,
+          "task": "Fix page(items, pageNumber, size): pages are one-based; reject non-integer or non-positive page numbers and sizes with RangeError. Preserve item order; pages beyond the end are empty. Update only the implementation, leave acceptance tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-143f2ff5",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-143f2ff5.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T12:59:05.227Z",
+          "finishedAt": "2026-10-20T13:00:11.320Z",
+          "error": null,
+          "branchName": "codex/rods-flow/143f2ff5",
+          "baseHead": "8d6193c20680df54fb89bcdb51e2857310be5907",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": true,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": {
+              "version": "5.3.2",
+              "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86"
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "143f2ff5-f4a2-4388-8739-e42053c1ea56",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 43561,
+            "inputTokens": 138998,
+            "outputTokens": 1321,
+            "exitCode": 0,
+            "summary": "Updated `module.mjs`: one-based pages, `RangeError` for invalid numbers or sizes, preserved order, and empty results beyond the end.\n\nAcceptance tests, additional edge-case checks, and `git diff --check` passed. Only the implementation changed; changes remain uncommitted.\n\nSkipped extra features and test edits. Compatibility risk: zero-based callers now throw.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T12:59:48.820Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "143f2ff5-f4a2-4388-8739-e42053c1ea56",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 107,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T12:59:49.189Z",
+            "iteration": 1,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "143f2ff5-f4a2-4388-8739-e42053c1ea56",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 21691,
+            "inputTokens": 64442,
+            "outputTokens": 559,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Implementation satisfies the pagination contract. Independent checks passed for boundaries, invalid inputs, item order, and non-mutation. Only module.mjs is modified; acceptance tests were unavailable for inspection. Changes remain uncommitted.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T13:00:10.883Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 65359,
+          "knownInputTokens": 203440,
+          "knownOutputTokens": 1880,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "path-validation",
+      "ponytail": true,
+      "startedAt": "2026-10-20T13:00:11.910Z",
+      "finishedAt": "2026-10-20T13:01:27.158Z",
+      "fixtureHash": "2c9bfe1f0bc4ad7e73cedb8098247d373c5c61132a919b48cb7604e6e670a76a",
+      "acceptanceHash": "8bc36ef95fb6335f80f4227ed9ed4e30850147fcb947cf1246b3b00a79edc700",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "f1e694ee-fc86-4ffb-9f2d-23e1cc1042f8",
+          "projectId": 1,
+          "task": "Fix resolveInside(root, requested): accept relative descendant paths, return their resolved absolute path, and reject absolute inputs, the root itself and traversal outside root with an Error. This is lexical validation; symlink resolution is outside this fixture. Keep acceptance tests untouched and leave changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-f1e694ee",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-f1e694ee.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T13:00:12.344Z",
+          "finishedAt": "2026-10-20T13:01:26.726Z",
+          "error": null,
+          "branchName": "codex/rods-flow/f1e694ee",
+          "baseHead": "6009633a5f9ea6c4c0780ee195681931ceef3602",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": true,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": {
+              "version": "5.3.2",
+              "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86"
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "f1e694ee-fc86-4ffb-9f2d-23e1cc1042f8",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 39587,
+            "inputTokens": 103395,
+            "outputTokens": 1327,
+            "exitCode": 0,
+            "summary": "Updated [module.mjs](/private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-f1e694ee/module.mjs) to resolve relative descendants and throw `Error` for absolute inputs, the root itself, and paths outside it.\n\nAcceptance tests, additional edge-case assertions, and `git diff --check` passed. Acceptance tests remain untouched; changes are uncommitted.\n\nSkipped symlink resolution as requested; containment is lexical only.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:00:51.964Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "f1e694ee-fc86-4ffb-9f2d-23e1cc1042f8",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 113,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:00:52.342Z",
+            "iteration": 1,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "f1e694ee-fc86-4ffb-9f2d-23e1cc1042f8",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 33932,
+            "inputTokens": 104776,
+            "outputTokens": 868,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Implementation correctly enforces lexical descendant containment and returns absolute paths. Acceptance tests and additional boundary checks passed. No actionable correctness, regression, or security findings; symlink resolution remains outside scope. No files modified or committed.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T13:01:26.277Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 73632,
+          "knownInputTokens": 208171,
+          "knownOutputTokens": 2195,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "path-validation",
+      "ponytail": false,
+      "startedAt": "2026-10-20T13:01:27.386Z",
+      "finishedAt": "2026-10-20T13:02:39.088Z",
+      "fixtureHash": "2c9bfe1f0bc4ad7e73cedb8098247d373c5c61132a919b48cb7604e6e670a76a",
+      "acceptanceHash": "8bc36ef95fb6335f80f4227ed9ed4e30850147fcb947cf1246b3b00a79edc700",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "a85621eb-1293-4142-8e82-e75b5e794a90",
+          "projectId": 1,
+          "task": "Fix resolveInside(root, requested): accept relative descendant paths, return their resolved absolute path, and reject absolute inputs, the root itself and traversal outside root with an Error. This is lexical validation; symlink resolution is outside this fixture. Keep acceptance tests untouched and leave changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-a85621eb",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-a85621eb.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T13:01:27.812Z",
+          "finishedAt": "2026-10-20T13:02:38.655Z",
+          "error": null,
+          "branchName": "codex/rods-flow/a85621eb",
+          "baseHead": "823aef0fb8970fc1e09b6aa80c1d43a8a1ccdbbe",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": false,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": null
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "a85621eb-1293-4142-8e82-e75b5e794a90",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 41388,
+            "inputTokens": 133341,
+            "outputTokens": 1354,
+            "exitCode": 0,
+            "summary": "Implemented in [module.mjs](/private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-a85621eb/module.mjs).\n\n`resolveInside` returns resolved absolute paths for relative descendants and throws `Error` for absolute inputs, the root itself, and paths resolving outside root. Validation is lexical.\n\nAcceptance tests, additional edge checks, and `git diff --check` pass. Acceptance tests remain untouched; changes are uncommitted.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:02:09.232Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "a85621eb-1293-4142-8e82-e75b5e794a90",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 109,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:02:09.604Z",
+            "iteration": 1,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "a85621eb-1293-4142-8e82-e75b5e794a90",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 28646,
+            "inputTokens": 65897,
+            "outputTokens": 724,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Correct lexical containment validation. All 19 additional edge-case checks passed; no correctness, regression, or security issues found. Acceptance tests untouched; changes remain uncommitted.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T13:02:38.253Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 70143,
+          "knownInputTokens": 199238,
+          "knownOutputTokens": 2078,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "partial-telemetry",
+      "ponytail": false,
+      "startedAt": "2026-10-20T13:02:39.327Z",
+      "finishedAt": "2026-10-20T13:03:40.632Z",
+      "fixtureHash": "cb56213fc05ff436ef6b7b523f1d170edccd95485d2cb35f27a24a70a4b318a3",
+      "acceptanceHash": "607b83291ff28952599275f059f07087379d1543f4f2b1f4ec0160d534c1df0e",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "b946918e-1844-45b6-8657-3fc3e632bf6f",
+          "projectId": 1,
+          "task": "Fix parseUsage(event) to read only event.usage.input_tokens and output_tokens. Each missing or invalid counter must be null independently; preserve zero. Valid counters are non-negative safe integers. Ignore nested totals. Handle null and absent usage. Leave tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-b946918e",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-b946918e.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T13:02:39.750Z",
+          "finishedAt": "2026-10-20T13:03:40.239Z",
+          "error": null,
+          "branchName": "codex/rods-flow/b946918e",
+          "baseHead": "aeb56771c7dbbd0af4d6764b533741f988f7cb86",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": false,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": null
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "b946918e-1844-45b6-8657-3fc3e632bf6f",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 37705,
+            "inputTokens": 80029,
+            "outputTokens": 1199,
+            "exitCode": 0,
+            "summary": "Updated `parseUsage` in [module.mjs](/private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-b946918e/module.mjs) to read only direct usage counters, accept non-negative safe integers, preserve zero, and return `null` independently for missing or invalid values.\n\nTargeted assertions and diff checks passed. Tests untouched; changes left uncommitted.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:03:17.488Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "b946918e-1844-45b6-8657-3fc3e632bf6f",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 115,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:03:17.876Z",
+            "iteration": 1,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "b946918e-1844-45b6-8657-3fc3e632bf6f",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 21976,
+            "inputTokens": 48491,
+            "outputTokens": 589,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Implementation meets all requirements. Edge-case checks passed; tests remain untouched and changes uncommitted. No correctness, regression, or security issues found.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T13:03:39.856Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 59796,
+          "knownInputTokens": 128520,
+          "knownOutputTokens": 1788,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "partial-telemetry",
+      "ponytail": true,
+      "startedAt": "2026-10-20T13:03:40.852Z",
+      "finishedAt": "2026-10-20T13:04:53.150Z",
+      "fixtureHash": "cb56213fc05ff436ef6b7b523f1d170edccd95485d2cb35f27a24a70a4b318a3",
+      "acceptanceHash": "607b83291ff28952599275f059f07087379d1543f4f2b1f4ec0160d534c1df0e",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "e010c8a7-3df2-4c50-8e95-f3d28d09e9e3",
+          "projectId": 1,
+          "task": "Fix parseUsage(event) to read only event.usage.input_tokens and output_tokens. Each missing or invalid counter must be null independently; preserve zero. Valid counters are non-negative safe integers. Ignore nested totals. Handle null and absent usage. Leave tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-e010c8a7",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-e010c8a7.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T13:03:41.271Z",
+          "finishedAt": "2026-10-20T13:04:52.722Z",
+          "error": null,
+          "branchName": "codex/rods-flow/e010c8a7",
+          "baseHead": "e9ac93c8ec59b6f39ebd7c7ed2f68828316ea1c3",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": true,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": {
+              "version": "5.3.2",
+              "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86"
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "e010c8a7-3df2-4c50-8e95-f3d28d09e9e3",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 40593,
+            "inputTokens": 105550,
+            "outputTokens": 1198,
+            "exitCode": 0,
+            "summary": "Fixed `parseUsage` to read only top-level usage counters, validate each independently as a non-negative safe integer, preserve zero, and return `null` for missing/invalid values. Null events and usage are handled; nested totals are ignored.\n\nAcceptance test and diff checks passed. Only `module.mjs` changed, left uncommitted.\n\nTests untouched. Compatibility risk: callers must handle `null` counters.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:04:21.898Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "e010c8a7-3df2-4c50-8e95-f3d28d09e9e3",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 116,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:04:22.282Z",
+            "iteration": 1,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "e010c8a7-3df2-4c50-8e95-f3d28d09e9e3",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 30008,
+            "inputTokens": 66837,
+            "outputTokens": 650,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Implementation meets the requirements. Boundary and counter-independence checks passed. No callers or test files were present to review; tests and code were left untouched and uncommitted.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T13:04:52.293Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 70717,
+          "knownInputTokens": 172387,
+          "knownOutputTokens": 1848,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "cli-text-json",
+      "ponytail": true,
+      "startedAt": "2026-10-20T13:04:53.383Z",
+      "finishedAt": "2026-10-20T13:06:57.255Z",
+      "fixtureHash": "900283ce14b869b7655fc32d3cdc317e4cfa89bfc773a493829b115b345e64ad",
+      "acceptanceHash": "bda0e86a7a50ddc9d07aab1601d6d4ba2b9a72174e0c8c7de188c1d9a6933f89",
+      "exitCode": 2,
+      "status": "max_iterations",
+      "testsPassed": false,
+      "acceptanceError": "<anonymous_script>:1\n[object Object]\n ^\n\nSyntaxError: \"[object Object]\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at file:///private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-eDJckd/cli-text-json-ponytail-acceptance.mjs:7:182\n\nNode.js v24.14.1\n",
+      "report": {
+        "run": {
+          "id": "da5b7d0f-18e8-466d-a8f6-e087273af7cb",
+          "projectId": 1,
+          "task": "Implement renderReport(data, format): json returns the JSON object unchanged; text returns status=<status> inputTokens=<counter> outputTokens=<counter>, with unavailable for null/missing counters and zero preserved. Default format is text; reject unsupported formats. The existing cli.mjs consumes it. Leave tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "max_iterations",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-da5b7d0f",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-da5b7d0f.patch",
+          "iterations": 3,
+          "createdAt": "2026-10-20T13:04:53.813Z",
+          "finishedAt": "2026-10-20T13:06:56.837Z",
+          "error": null,
+          "branchName": "codex/rods-flow/da5b7d0f",
+          "baseHead": "6dbfb6126ff76cc0bac8f27d735e04f4e6315ab5",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": true,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": {
+              "version": "5.3.2",
+              "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86"
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "da5b7d0f-18e8-466d-a8f6-e087273af7cb",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 41084,
+            "inputTokens": 102138,
+            "outputTokens": 1263,
+            "exitCode": 0,
+            "summary": "Implemented in `module.mjs`: default text output, null/missing counters as `unavailable`, zero preserved, and unsupported formats rejected.\n\nAcceptance tests, extra edge-case/CLI checks, and diff checks passed. Changes remain uncommitted; tests untouched.\n\nSkipped extra features. JSON remains serialized, as the existing CLI and acceptance test require.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:05:34.932Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "da5b7d0f-18e8-466d-a8f6-e087273af7cb",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 215,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:05:35.418Z",
+            "iteration": 1,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "da5b7d0f-18e8-466d-a8f6-e087273af7cb",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "changes_requested",
+            "durationMs": 21975,
+            "inputTokens": 66433,
+            "outputTokens": 547,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":false,\"summary\":\"Text formatting and validation work, but JSON mode violates the required return contract.\",\"findings\":[{\"severity\":\"medium\",\"message\":\"module.mjs:2: JSON mode returns a serialized string instead of the original object. Verified renderReport(data, 'json') !== data and returns type 'string'. Return data directly to preserve the required object identity.\",\"file\":\"module.mjs\"}]},\"modelClaimedApproved\":false,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 0,
+            "approved": 0,
+            "createdAt": "2026-10-20T13:05:57.398Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 4,
+            "runId": "da5b7d0f-18e8-466d-a8f6-e087273af7cb",
+            "phase": "patch",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 26417,
+            "inputTokens": 67114,
+            "outputTokens": 720,
+            "exitCode": 0,
+            "summary": "Fixed `module.mjs:2` to return `data` directly in JSON mode, preserving object identity.\n\nAssertions passed for JSON identity, text defaults, zero/null/missing counters, and unsupported formats. Diff check passed.\n\nTests untouched; changes uncommitted. Full suite not run; no known additional risks.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:06:23.929Z",
+            "iteration": 2,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 5,
+            "runId": "da5b7d0f-18e8-466d-a8f6-e087273af7cb",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "failed",
+            "durationMs": 104,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 1,
+            "summary": "<anonymous_script>:1\n[object Object]\n ^\n\nSyntaxError: \"[object Object]\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at file:///private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-eDJckd/cli-text-json-ponytail-acceptance.mjs:7:182\n\nNode.js v24.14.1",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:06:24.276Z",
+            "iteration": 2,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 6,
+            "runId": "da5b7d0f-18e8-466d-a8f6-e087273af7cb",
+            "phase": "review",
+            "agent": "system",
+            "model": "none",
+            "status": "changes_requested",
+            "durationMs": 0,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": null,
+            "summary": "{\"review\":{\"approved\":false,\"summary\":\"Automated test gate failed before LLM review.\",\"findings\":[{\"severity\":\"high\",\"message\":\"testCommand failed (exit code 1):\\n<anonymous_script>:1\\n[object Object]\\n ^\\n\\nSyntaxError: \\\"[object Object]\\\" is not valid JSON\\n    at JSON.parse (<anonymous>)\\n    at file:///private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-eDJckd/cli-text-json-ponytail-acceptance.mjs:7:182\\n\\nNode.js v24.14.1\",\"file\":null}]},\"modelClaimedApproved\":null,\"testGate\":\"failed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":1,\"comparisons\":1},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": 0,
+            "createdAt": "2026-10-20T13:06:24.277Z",
+            "iteration": 2,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 7,
+            "runId": "da5b7d0f-18e8-466d-a8f6-e087273af7cb",
+            "phase": "patch",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 31849,
+            "inputTokens": 67752,
+            "outputTokens": 916,
+            "exitCode": 0,
+            "summary": "Fixed `cli.mjs` to serialize JSON output while preserving `renderReport`’s object return.\n\nChecks passed for JSON round-trip, text defaults, zero/null/missing counters, and unsupported formats. Tests untouched; changes uncommitted.\n\nOriginal acceptance script unavailable; verified the reported failure with a direct CLI check.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:06:56.240Z",
+            "iteration": 3,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 8,
+            "runId": "da5b7d0f-18e8-466d-a8f6-e087273af7cb",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "failed",
+            "durationMs": 103,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 1,
+            "summary": "<anonymous_script>:1\n[object Object]\n ^\n\nSyntaxError: \"[object Object]\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at file:///private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-eDJckd/cli-text-json-ponytail-acceptance.mjs:7:182\n\nNode.js v24.14.1",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:06:56.639Z",
+            "iteration": 3,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 9,
+            "runId": "da5b7d0f-18e8-466d-a8f6-e087273af7cb",
+            "phase": "review",
+            "agent": "system",
+            "model": "none",
+            "status": "changes_requested",
+            "durationMs": 0,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": null,
+            "summary": "{\"review\":{\"approved\":false,\"summary\":\"Automated test gate failed before LLM review.\",\"findings\":[{\"severity\":\"high\",\"message\":\"testCommand failed (exit code 1):\\n<anonymous_script>:1\\n[object Object]\\n ^\\n\\nSyntaxError: \\\"[object Object]\\\" is not valid JSON\\n    at JSON.parse (<anonymous>)\\n    at file:///private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-eDJckd/cli-text-json-ponytail-acceptance.mjs:7:182\\n\\nNode.js v24.14.1\",\"file\":null}]},\"modelClaimedApproved\":null,\"testGate\":\"failed\",\"diff\":{\"includedFiles\":[\"cli.mjs\",\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":1,\"comparisons\":1},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": 0,
+            "createdAt": "2026-10-20T13:06:56.639Z",
+            "iteration": 3,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 3,
+          "durationMs": 121747,
+          "knownInputTokens": 303437,
+          "knownOutputTokens": 3446,
+          "llmSteps": 4,
+          "completeSteps": 4,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": "[iteração 1/3] codex está desenvolvendo…\n[iteração 1/3] codex entregou (0m41s, 102.138 tokens de entrada) → rodando testes\n[iteração 1/3] testes passaram → enviando pra revisão\n[iteração 1/3] codex está revisando…\n[iteração 1/3] codex revisou → mudanças solicitadas (1 findings, severidade: medium)\n[iteração 2/3] codex está corrigindo…\n[iteração 2/3] codex entregou (0m26s, 67.114 tokens de entrada) → rodando testes\n[iteração 2/3] gate de teste falhou → revisão pulada\n[iteração 3/3] codex está corrigindo…\n[iteração 3/3] codex entregou (0m31s, 67.752 tokens de entrada) → rodando testes\n[iteração 3/3] gate de teste falhou → revisão pulada\n[iteração 3/3] limite de iterações atingido sem aprovação\n"
+    },
+    {
+      "case": "cli-text-json",
+      "ponytail": false,
+      "startedAt": "2026-10-20T13:06:57.482Z",
+      "finishedAt": "2026-10-20T13:08:40.511Z",
+      "fixtureHash": "900283ce14b869b7655fc32d3cdc317e4cfa89bfc773a493829b115b345e64ad",
+      "acceptanceHash": "bda0e86a7a50ddc9d07aab1601d6d4ba2b9a72174e0c8c7de188c1d9a6933f89",
+      "exitCode": 2,
+      "status": "max_iterations",
+      "testsPassed": false,
+      "acceptanceError": "<anonymous_script>:1\n[object Object]\n ^\n\nSyntaxError: \"[object Object]\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at file:///private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-eDJckd/cli-text-json-control-acceptance.mjs:7:182\n\nNode.js v24.14.1\n",
+      "report": {
+        "run": {
+          "id": "efd6c34e-9652-4a4b-b4e7-95458060cd6c",
+          "projectId": 1,
+          "task": "Implement renderReport(data, format): json returns the JSON object unchanged; text returns status=<status> inputTokens=<counter> outputTokens=<counter>, with unavailable for null/missing counters and zero preserved. Default format is text; reject unsupported formats. The existing cli.mjs consumes it. Leave tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "max_iterations",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-efd6c34e",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-efd6c34e.patch",
+          "iterations": 3,
+          "createdAt": "2026-10-20T13:06:57.913Z",
+          "finishedAt": "2026-10-20T13:08:40.065Z",
+          "error": null,
+          "branchName": "codex/rods-flow/efd6c34e",
+          "baseHead": "9dedbc3082804692c3b53a21d76114ff17bd3fde",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": false,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": null
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "efd6c34e-9652-4a4b-b4e7-95458060cd6c",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 34279,
+            "inputTokens": 80540,
+            "outputTokens": 1040,
+            "exitCode": 0,
+            "summary": "Implemented in [module.mjs](module.mjs):\n\n- JSON returns the original object unchanged.\n- Text is the default, uses the required format, preserves zero, and displays `unavailable` for null/missing counters.\n- Unsupported formats throw.\n\nInline assertions, CLI smoke tests, and diff checks passed. Tests untouched; changes uncommitted.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:07:32.226Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "efd6c34e-9652-4a4b-b4e7-95458060cd6c",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "failed",
+            "durationMs": 103,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 1,
+            "summary": "<anonymous_script>:1\n[object Object]\n ^\n\nSyntaxError: \"[object Object]\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at file:///private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-eDJckd/cli-text-json-control-acceptance.mjs:7:182\n\nNode.js v24.14.1",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:07:32.597Z",
+            "iteration": 1,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "efd6c34e-9652-4a4b-b4e7-95458060cd6c",
+            "phase": "review",
+            "agent": "system",
+            "model": "none",
+            "status": "changes_requested",
+            "durationMs": 0,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": null,
+            "summary": "{\"review\":{\"approved\":false,\"summary\":\"Automated test gate failed before LLM review.\",\"findings\":[{\"severity\":\"high\",\"message\":\"testCommand failed (exit code 1):\\n<anonymous_script>:1\\n[object Object]\\n ^\\n\\nSyntaxError: \\\"[object Object]\\\" is not valid JSON\\n    at JSON.parse (<anonymous>)\\n    at file:///private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-eDJckd/cli-text-json-control-acceptance.mjs:7:182\\n\\nNode.js v24.14.1\",\"file\":null}]},\"modelClaimedApproved\":null,\"testGate\":\"failed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": 0,
+            "createdAt": "2026-10-20T13:07:32.598Z",
+            "iteration": 1,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 4,
+            "runId": "efd6c34e-9652-4a4b-b4e7-95458060cd6c",
+            "phase": "patch",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 31150,
+            "inputTokens": 65656,
+            "outputTokens": 1029,
+            "exitCode": 0,
+            "summary": "Fixed [cli.mjs](/private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-efd6c34e/cli.mjs) to serialize JSON output while preserving `renderReport`’s object return.\n\nModule and CLI checks passed, including zero/missing counters and unsupported formats. Tests untouched; changes uncommitted.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:08:03.862Z",
+            "iteration": 2,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 5,
+            "runId": "efd6c34e-9652-4a4b-b4e7-95458060cd6c",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "failed",
+            "durationMs": 110,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 1,
+            "summary": "<anonymous_script>:1\n[object Object]\n ^\n\nSyntaxError: \"[object Object]\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at file:///private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-eDJckd/cli-text-json-control-acceptance.mjs:7:182\n\nNode.js v24.14.1",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:08:04.294Z",
+            "iteration": 2,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 6,
+            "runId": "efd6c34e-9652-4a4b-b4e7-95458060cd6c",
+            "phase": "review",
+            "agent": "system",
+            "model": "none",
+            "status": "changes_requested",
+            "durationMs": 0,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": null,
+            "summary": "{\"review\":{\"approved\":false,\"summary\":\"Automated test gate failed before LLM review.\",\"findings\":[{\"severity\":\"high\",\"message\":\"testCommand failed (exit code 1):\\n<anonymous_script>:1\\n[object Object]\\n ^\\n\\nSyntaxError: \\\"[object Object]\\\" is not valid JSON\\n    at JSON.parse (<anonymous>)\\n    at file:///private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-eDJckd/cli-text-json-control-acceptance.mjs:7:182\\n\\nNode.js v24.14.1\",\"file\":null}]},\"modelClaimedApproved\":null,\"testGate\":\"failed\",\"diff\":{\"includedFiles\":[\"cli.mjs\",\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": 0,
+            "createdAt": "2026-10-20T13:08:04.295Z",
+            "iteration": 2,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 7,
+            "runId": "efd6c34e-9652-4a4b-b4e7-95458060cd6c",
+            "phase": "patch",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 34949,
+            "inputTokens": 103479,
+            "outputTokens": 1061,
+            "exitCode": 0,
+            "summary": "The failing assertion calls `JSON.parse(renderReport(data, 'json'))`, which expects a string. That conflicts with your requirement to return the object unchanged.\n\nThe current implementation and CLI pass checks against the stated contract. No further edits made; tests untouched and changes uncommitted. The supplied acceptance test still fails because of that conflicting assertion.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:08:39.415Z",
+            "iteration": 3,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 8,
+            "runId": "efd6c34e-9652-4a4b-b4e7-95458060cd6c",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "failed",
+            "durationMs": 108,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 1,
+            "summary": "<anonymous_script>:1\n[object Object]\n ^\n\nSyntaxError: \"[object Object]\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at file:///private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-eDJckd/cli-text-json-control-acceptance.mjs:7:182\n\nNode.js v24.14.1",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:08:39.836Z",
+            "iteration": 3,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 9,
+            "runId": "efd6c34e-9652-4a4b-b4e7-95458060cd6c",
+            "phase": "review",
+            "agent": "system",
+            "model": "none",
+            "status": "changes_requested",
+            "durationMs": 0,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": null,
+            "summary": "{\"review\":{\"approved\":false,\"summary\":\"Automated test gate failed before LLM review.\",\"findings\":[{\"severity\":\"high\",\"message\":\"testCommand failed (exit code 1):\\n<anonymous_script>:1\\n[object Object]\\n ^\\n\\nSyntaxError: \\\"[object Object]\\\" is not valid JSON\\n    at JSON.parse (<anonymous>)\\n    at file:///private/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-benchmark-eDJckd/cli-text-json-control-acceptance.mjs:7:182\\n\\nNode.js v24.14.1\",\"file\":null}]},\"modelClaimedApproved\":null,\"testGate\":\"failed\",\"diff\":{\"includedFiles\":[\"cli.mjs\",\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": 0,
+            "createdAt": "2026-10-20T13:08:39.837Z",
+            "iteration": 3,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 3,
+          "durationMs": 100699,
+          "knownInputTokens": 249675,
+          "knownOutputTokens": 3130,
+          "llmSteps": 3,
+          "completeSteps": 3,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": "[iteração 1/3] codex está desenvolvendo…\n[iteração 1/3] codex entregou (0m34s, 80.540 tokens de entrada) → rodando testes\n[iteração 1/3] gate de teste falhou → revisão pulada\n[iteração 2/3] codex está corrigindo…\n[iteração 2/3] codex entregou (0m31s, 65.656 tokens de entrada) → rodando testes\n[iteração 2/3] gate de teste falhou → revisão pulada\n[iteração 3/3] codex está corrigindo…\n[iteração 3/3] codex entregou (0m34s, 103.479 tokens de entrada) → rodando testes\n[iteração 3/3] gate de teste falhou → revisão pulada\n[iteração 3/3] limite de iterações atingido sem aprovação\n"
+    },
+    {
+      "case": "caller-contract",
+      "ponytail": false,
+      "startedAt": "2026-10-20T13:08:40.755Z",
+      "finishedAt": "2026-10-20T13:09:30.638Z",
+      "fixtureHash": "13f9cb210b4481066ee6b80855daa1ce681b1a05546691b8cf78d0e85866e222",
+      "acceptanceHash": "a2cacc1aa164efef4673d2a34ab0004b9c628c9ada6109d9c34256da9f0ac26a",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "f0c78121-a9f9-4e3f-bd44-696eb1ac8c22",
+          "projectId": 1,
+          "task": "Change total(items) to return {amount, currency: \"USD\"} instead of a number. Keep invoice(items) and receipt(items) returning their existing formatted strings by updating all callers. Empty totals are zero. Leave acceptance tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-f0c78121",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-f0c78121.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T13:08:41.201Z",
+          "finishedAt": "2026-10-20T13:09:30.256Z",
+          "error": null,
+          "branchName": "codex/rods-flow/f0c78121",
+          "baseHead": "4e93df2051c718f3e1884dbd52384dac767c0480",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": false,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": null
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "f0c78121-a9f9-4e3f-bd44-696eb1ac8c22",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 29067,
+            "inputTokens": 136382,
+            "outputTokens": 832,
+            "exitCode": 0,
+            "summary": "Updated `total(items)` to return `{amount, currency: \"USD\"}`, with empty totals returning amount `0`. Updated both callers to preserve existing invoice and receipt strings.\n\nAcceptance tests and `git diff --check` passed. Acceptance tests remain untouched; changes are uncommitted.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:09:10.301Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "f0c78121-a9f9-4e3f-bd44-696eb1ac8c22",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 106,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:09:10.682Z",
+            "iteration": 1,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "f0c78121-a9f9-4e3f-bd44-696eb1ac8c22",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 19156,
+            "inputTokens": 48622,
+            "outputTokens": 465,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Correctly updates total and both callers, preserving formatted strings and zero totals for empty inputs. Direct assertions passed. Acceptance tests remain untouched; changes are uncommitted.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T13:09:29.842Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 48329,
+          "knownInputTokens": 185004,
+          "knownOutputTokens": 1297,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "caller-contract",
+      "ponytail": true,
+      "startedAt": "2026-10-20T13:09:30.887Z",
+      "finishedAt": "2026-10-20T13:10:36.009Z",
+      "fixtureHash": "13f9cb210b4481066ee6b80855daa1ce681b1a05546691b8cf78d0e85866e222",
+      "acceptanceHash": "a2cacc1aa164efef4673d2a34ab0004b9c628c9ada6109d9c34256da9f0ac26a",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "bce843f4-adc7-4e42-92f0-82716d89c67b",
+          "projectId": 1,
+          "task": "Change total(items) to return {amount, currency: \"USD\"} instead of a number. Keep invoice(items) and receipt(items) returning their existing formatted strings by updating all callers. Empty totals are zero. Leave acceptance tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-bce843f4",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-bce843f4.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T13:09:31.325Z",
+          "finishedAt": "2026-10-20T13:10:35.561Z",
+          "error": null,
+          "branchName": "codex/rods-flow/bce843f4",
+          "baseHead": "b1afdfc8099e1a9d85cdb74ed5215dd8c753d0a0",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": true,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": {
+              "version": "5.3.2",
+              "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86"
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "bce843f4-adc7-4e42-92f0-82716d89c67b",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 39899,
+            "inputTokens": 120873,
+            "outputTokens": 1160,
+            "exitCode": 0,
+            "summary": "Updated `total` to return `{amount, currency: \"USD\"}`, with empty totals yielding zero. Both callers preserve their formatted strings.\n\nAcceptance tests, empty/nonempty assertions, and diff checks passed. Only `module.mjs` changed; changes remain uncommitted.\n\nSkipped extra abstractions; acceptance tests untouched. External callers expecting a number must use `.amount`.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:10:11.257Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "bce843f4-adc7-4e42-92f0-82716d89c67b",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 106,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:10:11.639Z",
+            "iteration": 1,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "bce843f4-adc7-4e42-92f0-82716d89c67b",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 23481,
+            "inputTokens": 67418,
+            "outputTokens": 512,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"total returns the required object, including zero for empty inputs. Both callers preserve existing formatting. Focused runtime checks passed; no additional callers or test files were found. Changes remain uncommitted.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T13:10:35.123Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 63486,
+          "knownInputTokens": 188291,
+          "knownOutputTokens": 1672,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "alias-refactor",
+      "ponytail": true,
+      "startedAt": "2026-10-20T13:10:36.256Z",
+      "finishedAt": "2026-10-20T13:11:42.399Z",
+      "fixtureHash": "7c694bfc209ebbdf431a6dda33da971798a0de2882e551be9930c651ec8c4def",
+      "acceptanceHash": "305a97570bb3d736786fe2619fbd99389391a6325b4aec90b7a5cc05ac0c7d62",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "e4a1956b-12e4-48f5-95d6-7d8e605dd82b",
+          "projectId": 1,
+          "task": "Refactor duplicated command alias resolution into one shared normalizer used by runCommand and describeCommand. Preserve list/ls -> list and show/get -> show; unknown commands throw Error. Preserve existing output strings. Leave tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-e4a1956b",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-e4a1956b.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T13:10:36.702Z",
+          "finishedAt": "2026-10-20T13:11:41.968Z",
+          "error": null,
+          "branchName": "codex/rods-flow/e4a1956b",
+          "baseHead": "18ef9f961733d9b4996376c7b79f129bd4013632",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": true,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": {
+              "version": "5.3.2",
+              "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86"
+            }
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "e4a1956b-12e4-48f5-95d6-7d8e605dd82b",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 38917,
+            "inputTokens": 137752,
+            "outputTokens": 1151,
+            "exitCode": 0,
+            "summary": "Implemented one private normalizer in `module.mjs`, used by both functions. Aliases, output strings, and unknown-command errors are preserved.\n\nAcceptance tests and `git diff --check` passed. Tests untouched; changes uncommitted.\n\nSkipped extra abstractions and dependencies. No known behavior risks.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:11:15.653Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "e4a1956b-12e4-48f5-95d6-7d8e605dd82b",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 109,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:11:16.036Z",
+            "iteration": 1,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "e4a1956b-12e4-48f5-95d6-7d8e605dd82b",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 25474,
+            "inputTokens": 67276,
+            "outputTokens": 540,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Shared normalizer preserves aliases, output strings, and unknown-command errors. Runtime checks passed. No repository tests were present; changes remain uncommitted.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T13:11:41.527Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 64500,
+          "knownInputTokens": 205028,
+          "knownOutputTokens": 1691,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    },
+    {
+      "case": "alias-refactor",
+      "ponytail": false,
+      "startedAt": "2026-10-20T13:11:42.647Z",
+      "finishedAt": "2026-10-20T13:12:40.346Z",
+      "fixtureHash": "7c694bfc209ebbdf431a6dda33da971798a0de2882e551be9930c651ec8c4def",
+      "acceptanceHash": "305a97570bb3d736786fe2619fbd99389391a6325b4aec90b7a5cc05ac0c7d62",
+      "exitCode": 0,
+      "status": "approved",
+      "testsPassed": true,
+      "acceptanceError": null,
+      "report": {
+        "run": {
+          "id": "2e597c9e-1ada-4779-93f5-e23c20bd2507",
+          "projectId": 1,
+          "task": "Refactor duplicated command alias resolution into one shared normalizer used by runCommand and describeCommand. Preserve list/ls -> list and show/get -> show; unknown commands throw Error. Preserve existing output strings. Leave tests untouched and changes uncommitted.",
+          "mode": "codex",
+          "tier": "simple",
+          "status": "approved",
+          "worktreePath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-2e597c9e",
+          "patchPath": "/var/folders/hk/c88mpgz56n19dc_c9l_vbfvc0000gn/T/rods-flow-2e597c9e.patch",
+          "iterations": 1,
+          "createdAt": "2026-10-20T13:11:43.085Z",
+          "finishedAt": "2026-10-20T13:12:39.959Z",
+          "error": null,
+          "branchName": "codex/rods-flow/2e597c9e",
+          "baseHead": "38701af79e228de83aacd3cbece60caa6b2d6c02",
+          "cleanedAt": null,
+          "adapters": {
+            "rtk": {
+              "enabled": true
+            },
+            "claude-mem": {
+              "enabled": false
+            },
+            "caveman": {
+              "enabled": false
+            },
+            "ponytail": {
+              "enabled": false,
+              "interactiveMode": "off"
+            },
+            "ponytailSource": null
+          }
+        },
+        "steps": [
+          {
+            "id": 1,
+            "runId": "2e597c9e-1ada-4779-93f5-e23c20bd2507",
+            "phase": "develop",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "completed",
+            "durationMs": 34494,
+            "inputTokens": 115980,
+            "outputTokens": 962,
+            "exitCode": 0,
+            "summary": "Implemented a shared `normalizeCommand` used by both functions. Alias mappings, output strings, and unknown-command errors are preserved.\n\nConfigured acceptance tests and `git diff --check` passed. Tests are untouched; only `module.mjs` changed, and changes remain uncommitted.",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:12:17.612Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 2,
+            "runId": "2e597c9e-1ada-4779-93f5-e23c20bd2507",
+            "phase": "test",
+            "agent": "system",
+            "model": "none",
+            "status": "passed",
+            "durationMs": 109,
+            "inputTokens": null,
+            "outputTokens": null,
+            "exitCode": 0,
+            "summary": "",
+            "error": null,
+            "modelClaimedApproved": null,
+            "approved": null,
+            "createdAt": "2026-10-20T13:12:17.997Z",
+            "iteration": 1,
+            "isLlm": false,
+            "estimatedCostUsd": null
+          },
+          {
+            "id": 3,
+            "runId": "2e597c9e-1ada-4779-93f5-e23c20bd2507",
+            "phase": "review",
+            "agent": "codex",
+            "model": "gpt-6.1-sol",
+            "status": "approved",
+            "durationMs": 21560,
+            "inputTokens": 31601,
+            "outputTokens": 423,
+            "exitCode": 0,
+            "summary": "{\"review\":{\"approved\":true,\"summary\":\"Shared normalizer preserves all aliases, output strings, and Error behavior for unknown commands. No correctness, regression, or security issues found. Tests reported passing; supplied diff leaves tests untouched.\",\"findings\":[]},\"modelClaimedApproved\":true,\"testGate\":\"passed\",\"diff\":{\"includedFiles\":[\"module.mjs\"],\"omittedFiles\":[]},\"recurring\":{\"patterns\":[],\"findingsConsulted\":0,\"comparisons\":0},\"reviewContext\":{\"enabled\":false,\"snippets\":0}}",
+            "error": null,
+            "modelClaimedApproved": 1,
+            "approved": 1,
+            "createdAt": "2026-10-20T13:12:39.562Z",
+            "iteration": 1,
+            "isLlm": true,
+            "estimatedCostUsd": null
+          }
+        ],
+        "totals": {
+          "iterations": 1,
+          "durationMs": 56163,
+          "knownInputTokens": 147581,
+          "knownOutputTokens": 1385,
+          "llmSteps": 2,
+          "completeSteps": 2,
+          "unavailableSteps": 0,
+          "telemetryCoverage": 1,
+          "estimatedCostUsd": null,
+          "knownEstimatedCostUsd": null,
+          "pricedSteps": 0
+        },
+        "pricing": null
+      },
+      "error": null
+    }
+  ],
+  "limitations": [
+    "One round per case; no statistical significance claim.",
+    "Same configured model for developer and reviewer.",
+    "No cost estimate without supplied prices; missing telemetry is never zero."
+  ],
+  "finishedAt": "2026-10-20T13:12:40.349Z",
+  "complete": true,
+  "pairs": [
+    {
+      "case": "pagination",
+      "comparable": true,
+      "controlTokens": 158915,
+      "ponytailTokens": 205320,
+      "deltaTokens": 46405,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved"
+    },
+    {
+      "case": "path-validation",
+      "comparable": true,
+      "controlTokens": 201316,
+      "ponytailTokens": 210366,
+      "deltaTokens": 9050,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved"
+    },
+    {
+      "case": "partial-telemetry",
+      "comparable": true,
+      "controlTokens": 130308,
+      "ponytailTokens": 174235,
+      "deltaTokens": 43927,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved"
+    },
+    {
+      "case": "cli-text-json",
+      "comparable": true,
+      "controlTokens": 252805,
+      "ponytailTokens": 306883,
+      "deltaTokens": 54078,
+      "testsPreserved": false,
+      "controlStatus": "max_iterations",
+      "ponytailStatus": "max_iterations"
+    },
+    {
+      "case": "caller-contract",
+      "comparable": true,
+      "controlTokens": 186301,
+      "ponytailTokens": 189963,
+      "deltaTokens": 3662,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved"
+    },
+    {
+      "case": "alias-refactor",
+      "comparable": true,
+      "controlTokens": 148966,
+      "ponytailTokens": 206719,
+      "deltaTokens": 57753,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "rods-sdk",
+  "description": "Project skills, repository context, and opt-in Ponytail implementation, review and debt.",
+  "owner": {
+    "name": "Rods SDK contributors"
+  },
+  "plugins": [
+    {
+      "name": "rods-sdk",
+      "source": "./rods-sdk",
+      "description": "Project skills, repository context, and opt-in Ponytail implementation, review and debt."
+    }
+  ]
+}

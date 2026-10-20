@@ -7,8 +7,13 @@ import type { Command } from 'commander';
 import { ContextDatabase } from '../database/database.js';
 import { classifyTask, loadComplexityPolicy } from '../escalation/index.js';
 import type { ComplexityLevel } from '../escalation/types.js';
-import { runAgent, validateAgentExecutionConfig, type AgentPhase, type ReviewResult } from '../services/agent-runner.js';
-import { AGENT_TARGET_IDS, loadGovernanceConfig, type AgentTarget, type IGovernanceConfig } from '../services/adapters.js';
+import { runAgent, AgentExecutionError, validateAgentExecutionConfig, type AgentPhase, type ReviewResult } from '../services/agent-runner.js';
+import { AGENT_TARGET_IDS, loadGovernanceConfig, ponytailConflict, type AgentTarget, type IGovernanceConfig } from '../services/adapters.js';
+import { ponytailFlowInstructions, PONYTAIL_VERSION, PONYTAIL_COMMIT } from '../services/ponytail-content.js';
+import { withoutInteractivePonytail } from '../services/ponytail.js';
+import { scanShortcuts } from '../services/flow-shortcuts.js';
+import { saveFlowPatch } from '../services/flow-clean.js';
+import { registerFindingsPrune, registerFlowMaintenance } from './flow-maintenance.js';
 import { loadConfig } from '../services/config.js';
 import {
   buildReviewDiff,
@@ -82,24 +87,33 @@ export function buildDeveloperPrompt(task: string, review?: ReviewResult, recurr
 export function registerFlowCommand(program: Command): void {
   const flow = program.command('flow').description('Run an isolated CLI-first agent workflow');
 
-  flow.command('findings')
-    .requiredOption('--file <path>', 'project-relative file path')
+  registerFlowMaintenance(flow);
+  const findings = flow.command('findings')
+    .option('--file <path>', 'project-relative file path (required for review source)')
+    .option('--source <source>', 'review, shortcut or all', 'review')
     .option('--project <name>', 'registered project name')
     .option('--root <path>', 'project root', '.')
     .option('--json')
-    .action((options: { file: string; project?: string; root: string; json?: boolean }) => {
-      const root = path.resolve(options.root); const db = new ContextDatabase(loadConfig());
+    .action((options: { file?: string; source: string; project?: string; root: string; json?: boolean }) => {
+      if (!['review', 'shortcut', 'all'].includes(options.source)) throw new Error('--source must be review, shortcut or all');
+      if (!options.file && options.source === 'review') throw new Error('--file is required for review findings');
+      const root = path.resolve(options.root); const db = new ContextDatabase(loadConfig(root));
       try {
         const project = options.project ? db.listProjects().find((item) => item.name === options.project) : db.findProjectForPath(root);
         if (!project) throw new Error(options.project ? `Unknown project: ${options.project}` : `No registered project contains ${root}`);
-        const absolute = path.resolve(options.project ? project.root : root, options.file); const relative = path.relative(project.root, absolute);
-        if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) throw new Error('--file must resolve inside the project');
-        const result = recurringFindings(db.listFlowFindings(project.id, posix(relative)));
-        const output = { project: project.name, file: posix(relative), ...result };
+        const absolute = options.file ? path.resolve(options.project ? project.root : root, options.file) : undefined;
+        const relative = absolute ? path.relative(project.root, absolute) : undefined;
+        if (relative !== undefined && (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative))) throw new Error('--file must resolve inside the project');
+        const file = relative === undefined ? undefined : posix(relative);
+        const result = options.source === 'shortcut' ? { patterns: [], findingsConsulted: 0, comparisons: 0 } : recurringFindings(db.listFlowFindings(project.id, file));
+        const shortcuts = options.source === 'review' ? undefined : db.listFlowShortcuts(project.id, file);
+        const output = { project: project.name, file, source: options.source, ...result, shortcuts };
         if (options.json) console.log(JSON.stringify(output));
         else { console.log(`project=${project.name} file=${output.file} findingsConsulted=${result.findingsConsulted} comparisons=${result.comparisons}`); for (const pattern of result.patterns) console.log(`severity=${pattern.severity} count=${pattern.count} message=${JSON.stringify(pattern.message)}`); }
+        if (!options.json) for (const row of shortcuts ?? []) console.log(`shortcut=${row.file}:${row.line} ceiling=${JSON.stringify(row.ceiling)} upgrade=${JSON.stringify(row.upgrade)} noTrigger=${row.noTrigger}`);
       } finally { db.close(); }
     });
+  registerFindingsPrune(findings);
 
   flow.command('run').argument('<task>').option('--mode <mode>').option('--root <path>', 'project root', '.').option('--json').action(async (task: string, options: { mode?: FlowMode; root: string; json?: boolean }) => {
     const root = path.resolve(options.root); const config = await loadGovernanceConfig(root); let mode = options.mode ?? config.workflow?.mode ?? 'codex';
@@ -120,13 +134,16 @@ export function registerFlowCommand(program: Command): void {
     if (!Number.isSafeInteger(maxIterations) || maxIterations < 1) throw new Error('workflow.maxIterations must be >= 1');
     if (failOnSeverity !== 'high' && failOnSeverity !== 'medium') throw new Error('workflow.failOnSeverity must be high or medium');
     for (const tier of ['simple', 'medium', 'high'] as ComplexityLevel[]) preflightFlowExecution(config, developer, reviewer, tier);
-    const id = randomUUID(); const short = id.slice(0, 8); const worktree = path.join(os.tmpdir(), `rods-flow-${short}`); const branch = `rods-flow/${short}`; const patchPath = path.join(os.tmpdir(), `rods-flow-${short}.patch`);
+    const ponytailEnabled = config.adapters.ponytail.enabled;
+    const conflict = await ponytailConflict(root, config, [...new Set([developer, reviewer].filter((agent): agent is 'codex' | 'claude' => agent !== 'gemini'))]);
+    if (ponytailEnabled && conflict !== 'none') throw new Error(`Ponytail flow preflight refused: ${conflict}`);
+    const id = randomUUID(); const short = id.slice(0, 8); const worktree = path.join(os.tmpdir(), `rods-flow-${short}`); const branch = `codex/rods-flow/${short}`; const patchPath = path.join(os.tmpdir(), `rods-flow-${short}.patch`);
     git(root, ['worktree','add','-b',branch,worktree,'HEAD']);
     let db!: ContextDatabase; let project: ReturnType<ContextDatabase['upsertProject']>;
     try {
-      db = new ContextDatabase(loadConfig());
+      db = new ContextDatabase(loadConfig(root));
       project = db.findProjectForPath(root) ?? db.upsertProject(path.basename(root), root);
-      db.createFlowRun({ id, projectId: project.id, task: compactTask(task), mode, tier: classification.level, status: 'running', worktreePath: worktree });
+      db.createFlowRun({ id, projectId: project.id, task: compactTask(task), mode, tier: classification.level, status: 'running', worktreePath: worktree, branchName: branch, baseHead: originalHead, adapters: { ...config.adapters, ponytailSource: ponytailEnabled ? { version: PONYTAIL_VERSION, commit: PONYTAIL_COMMIT } : null } });
     } catch (cause) {
       if (db) db.close();
       try { git(root, ['worktree', 'remove', '--force', worktree]); git(root, ['branch', '-D', branch]); } catch { /* preserve original failure */ }
@@ -137,7 +154,10 @@ export function registerFlowCommand(program: Command): void {
     const iterationSummaries: string[] = [];
     const omittedFiles = new Set<string>(); let reviewsExecuted = 0, reviewsAvoidedByGate = 0, snippetsUsed = 0, findingsConsulted = 0, findingComparisons = 0;
     let recurring: IRecurringFindingResult | undefined;
-    const recordFailure = (phase: AgentPhase, agent: AgentTarget, cause: unknown, started: number) => db.addFlowStep({ runId: id, phase, agent, model: modelForRecord(config, agent, classification.level), status: 'failed', durationMs: Date.now() - started, error: cause instanceof Error ? cause.message : String(cause) });
+    const recordFailure = (phase: AgentPhase, agent: AgentTarget, cause: unknown, started: number) => {
+      const result = cause instanceof AgentExecutionError ? cause.result : undefined;
+      db.addFlowStep({ runId: id, iteration: iterations, phase, agent, model: modelForRecord(config, agent, classification.level), status: 'failed', durationMs: result?.durationMs ?? Date.now() - started, inputTokens: result?.inputTokens, outputTokens: result?.outputTokens, exitCode: result?.exitCode, error: cause instanceof Error ? cause.message : String(cause) });
+    };
     try {
       for (iterations = 1; iterations <= maxIterations; iterations++) {
         const phase = iterations === 1 ? 'develop' : 'patch'; const started = Date.now();
@@ -147,13 +167,13 @@ export function registerFlowCommand(program: Command): void {
           const priorityFiles = review?.findings.flatMap((finding) => finding.file ? [finding.file] : []) ?? [];
           const correctionDiff = iterations === 1 ? undefined : buildReviewDiff(worktree, { priorityFiles });
           const phaseTier = classification.level;
-          const prompt = buildDeveloperPrompt(task, iterations === 1 ? undefined : review, recurring, correctionDiff?.content);
-          const result = await runAgent({ agent: developer, config: execution(config, developer), tier: phaseTier, cwd: worktree, prompt, phase });
+          const prompt = buildDeveloperPrompt(task, iterations === 1 ? undefined : review, recurring, correctionDiff?.content) + (ponytailEnabled ? ponytailFlowInstructions() : '');
+          const result = await withoutInteractivePonytail(worktree, () => runAgent({ agent: developer, config: execution(config, developer), tier: phaseTier, cwd: worktree, prompt, phase }));
           const tokenDetail = result.inputTokens === null ? '' : `, ${result.inputTokens.toLocaleString('pt-BR')} tokens de entrada`;
           const testDetail = config.workflow?.testCommand ? ' → rodando testes' : '';
           announce(`${iterationLabel} ${developer} entregou (${humanDuration(result.durationMs)}${tokenDetail})${testDetail}`);
           usage.push({ phase, agent: developer, inputTokens: result.inputTokens, outputTokens: result.outputTokens, durationMs: result.durationMs });
-          db.addFlowStep({ runId: id, phase, agent: developer, model: execution(config, developer).models[phaseTier], status: 'completed', durationMs: result.durationMs, inputTokens: result.inputTokens, outputTokens: result.outputTokens, exitCode: result.exitCode, summary: result.output.slice(0, 2000) });
+          db.addFlowStep({ runId: id, iteration: iterations, phase, agent: developer, model: execution(config, developer).models[phaseTier], status: 'completed', durationMs: result.durationMs, inputTokens: result.inputTokens, outputTokens: result.outputTokens, exitCode: result.exitCode, summary: result.output.slice(0, 2000) });
         } catch (cause) { recordFailure(phase, developer, cause, started); throw cause; }
 
         if (iterations === 1) {
@@ -169,14 +189,14 @@ export function registerFlowCommand(program: Command): void {
         findingsConsulted += recurring.findingsConsulted; findingComparisons += recurring.comparisons;
 
         const gate = runTestGate(config.workflow?.testCommand, worktree);
-        db.addFlowStep({ runId: id, phase: 'test', agent: 'system', model: 'none', status: gate.status, durationMs: gate.durationMs, exitCode: gate.status === 'passed' ? 0 : gate.status === 'failed' ? 1 : null, summary: gate.output?.slice(-2000) });
+        db.addFlowStep({ runId: id, iteration: iterations, phase: 'test', agent: 'system', model: 'none', status: gate.status, durationMs: gate.durationMs, exitCode: gate.status === 'passed' ? 0 : gate.status === 'failed' ? 1 : null, summary: gate.output?.slice(-2000) });
 
         if (gate.status === 'failed') {
           announce(`${iterationLabel} gate de teste falhou → revisão pulada`);
           iterationSummaries.push(formatIterationSummary({ iteration: iterations, developer, reviewer, first: iterations === 1, outcome: 'gate_failed', exhausted: iterations === maxIterations }));
           review = { approved: false, summary: 'Automated test gate failed before LLM review.', findings: [gate.finding!] };
           persistFindings(db, { projectId: project.id, runId: id, findings: review.findings, root: worktree }); reviewsAvoidedByGate++;
-          db.addFlowStep({ runId: id, phase: 'review', agent: 'system', model: 'none', status: 'changes_requested', durationMs: 0, approved: false, summary: JSON.stringify({ review, modelClaimedApproved: null, testGate: gate.status, diff: { includedFiles: bundle.includedFiles, omittedFiles: bundle.omittedFiles }, recurring, reviewContext: { enabled: false, snippets: 0 } }) });
+          db.addFlowStep({ runId: id, iteration: iterations, phase: 'review', agent: 'system', model: 'none', status: 'changes_requested', durationMs: 0, approved: false, summary: JSON.stringify({ review, modelClaimedApproved: null, testGate: gate.status, diff: { includedFiles: bundle.includedFiles, omittedFiles: bundle.omittedFiles }, recurring, reviewContext: { enabled: false, snippets: 0 } }) });
           continue;
         }
         if (gate.status === 'passed') announce(`${iterationLabel} testes passaram → enviando pra revisão`);
@@ -194,7 +214,7 @@ export function registerFlowCommand(program: Command): void {
             config.workflow?.reviewContext ? formatContextSnippets(contextResults) : '',
             bundle.content
           );
-          const result = await runAgent({ agent: reviewer, config: execution(config, reviewer), tier: classification.level, cwd: worktree, review: true, failOnSeverity, prompt });
+          const result = await withoutInteractivePonytail(worktree, () => runAgent({ agent: reviewer, config: execution(config, reviewer), tier: classification.level, cwd: worktree, review: true, failOnSeverity, prompt: prompt + (ponytailEnabled ? ponytailFlowInstructions(true) : '') }));
           review = result.review!; reviewsExecuted++;
           if (review.approved) announce(`${iterationLabel} ${reviewer} revisou → aprovado`);
           else {
@@ -202,7 +222,7 @@ export function registerFlowCommand(program: Command): void {
             announce(`${iterationLabel} ${reviewer} revisou → mudanças solicitadas (${review.findings.length} findings${severity ? `, severidade: ${severity}` : ''})`);
           }
           persistFindings(db, { projectId: project.id, runId: id, findings: review.findings, root: worktree });
-          db.addFlowStep({ runId: id, phase: 'review', agent: reviewer, model: execution(config, reviewer).models[classification.level], status: review.approved ? 'approved' : 'changes_requested', durationMs: result.durationMs, inputTokens: result.inputTokens, outputTokens: result.outputTokens, exitCode: result.exitCode, modelClaimedApproved: result.modelClaimedApproved, approved: review.approved, summary: JSON.stringify({ review, modelClaimedApproved: result.modelClaimedApproved, testGate: gate.status, diff: { includedFiles: bundle.includedFiles, omittedFiles: bundle.omittedFiles }, recurring, reviewContext: { enabled: config.workflow?.reviewContext ?? false, snippets: contextResults.length, error: contextError } }).slice(0, 12000) });
+          db.addFlowStep({ runId: id, iteration: iterations, phase: 'review', agent: reviewer, model: execution(config, reviewer).models[classification.level], status: review.approved ? 'approved' : 'changes_requested', durationMs: result.durationMs, inputTokens: result.inputTokens, outputTokens: result.outputTokens, exitCode: result.exitCode, modelClaimedApproved: result.modelClaimedApproved, approved: review.approved, summary: JSON.stringify({ review, modelClaimedApproved: result.modelClaimedApproved, testGate: gate.status, diff: { includedFiles: bundle.includedFiles, omittedFiles: bundle.omittedFiles }, recurring, reviewContext: { enabled: config.workflow?.reviewContext ?? false, snippets: contextResults.length, error: contextError } }).slice(0, 12000) });
           usage.push({ phase: 'review', agent: reviewer, inputTokens: result.inputTokens, outputTokens: result.outputTokens, durationMs: result.durationMs });
         } catch (cause) { recordFailure('review', reviewer, cause, reviewStarted); throw cause; }
         if (review.approved) {
@@ -212,7 +232,9 @@ export function registerFlowCommand(program: Command): void {
         iterationSummaries.push(formatIterationSummary({ iteration: iterations, developer, reviewer, first: iterations === 1, outcome: iterations === maxIterations ? 'max_iterations' : 'changes_requested', findings: review.findings.length }));
       }
       if (status !== 'approved') { status = 'max_iterations'; announce(`[iteração ${maxIterations}/${maxIterations}] limite de iterações atingido sem aprovação`); }
-      git(worktree, ['add','-A']); const patch = git(worktree, ['diff','--cached','--binary','HEAD']); await fs.writeFile(patchPath, patch);
+      await saveFlowPatch(worktree, originalHead, patchPath);
+      const patch = await fs.readFile(patchPath, 'utf8');
+      if (ponytailEnabled) db.reconcileFlowShortcuts(project.id, await scanShortcuts(worktree), id);
       let appliedTo: string | undefined; let applied = false; let cleanupError: string | undefined;
       if (status === 'approved') {
         const promotion = promoteApprovedPatch({ root, patchPath, expectedBranch: originalBranch, expectedHead: originalHead, hasChanges: patch.length > 0 });
@@ -226,7 +248,15 @@ export function registerFlowCommand(program: Command): void {
       if (options.json) console.log(JSON.stringify(output)); else { console.log(`run=${id} status=${status} tier=${classification.level} iterations=${output.iterations}`); for (const summary of iterationSummaries) console.log(`  ${summary}`); for (const item of usage) console.log(`step=${item.phase} agent=${item.agent} inputTokens=${item.inputTokens ?? 'unavailable'} outputTokens=${item.outputTokens ?? 'unavailable'} durationMs=${item.durationMs}`); console.log(`reviewsExecuted=${reviewsExecuted} reviewsAvoidedByGate=${reviewsAvoidedByGate} snippetsUsed=${snippetsUsed} findingsConsulted=${findingsConsulted} findingComparisons=${findingComparisons}`); console.log(`knownInputTokens=${knownInputTokens} knownOutputTokens=${knownOutputTokens} unavailableSteps=${unavailableSteps}`); if (appliedTo) console.log(`appliedTo=${appliedTo} changes=${applied ? 'applied' : 'none'}`); if (cleanupError) { console.log(`worktree=${worktree}`); console.log(`cleanupError=${JSON.stringify(cleanupError)}`); } console.log(`patch=${patchPath}`); if (status !== 'approved') { console.log(`worktree=${worktree}`); console.log(`apply=git apply ${JSON.stringify(patchPath)}`); } if (review && !review.approved) for (const finding of review.findings) console.log(`finding=${finding.severity}:${finding.message}`); }
       if (status !== 'approved') process.exitCode = 2;
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : String(cause); db.finishFlowRun(id, { status: 'failed', tier: classification.level, patchPath, iterations: Math.min(iterations, maxIterations), error }); throw cause;
+      error = cause instanceof Error ? cause.message : String(cause);
+      let recoveredPatch: string | undefined;
+      try { await saveFlowPatch(worktree, originalHead, patchPath); recoveredPatch = patchPath; }
+      catch (recoveryError) { announce(`Patch recovery failed; worktree preserved at ${worktree}: ${recoveryError instanceof Error ? recoveryError.message : String(recoveryError)}`); }
+      if (ponytailEnabled) {
+        try { db.reconcileFlowShortcuts(project.id, await scanShortcuts(worktree), id); }
+        catch (scanError) { announce(`Shortcut scan incomplete; ledger preserved: ${scanError instanceof Error ? scanError.message : String(scanError)}`); }
+      }
+      db.finishFlowRun(id, { status: 'failed', tier: classification.level, patchPath: recoveredPatch, iterations: Math.min(iterations, maxIterations), error }); throw cause;
     } finally { db.close(); }
   });
 }

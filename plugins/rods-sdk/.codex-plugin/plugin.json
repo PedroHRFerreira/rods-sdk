@@ -1,7 +1,7 @@
 {
   "name": "rods-sdk",
   "version": "0.2.3",
-  "description": "Plan project-specific agent skills and use the RODS Context Engine in Codex.",
+  "description": "Project skills, repository context, and opt-in Ponytail implementation, review and debt.",
   "author": {
     "name": "Pedro Henrique Ferreira",
     "url": "https://github.com/PedroHRFerreira"

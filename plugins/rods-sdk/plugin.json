@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rods-sdk",
   "version": "0.2.3",
-  "description": "Plan project-specific agent skills and retrieve repository context with RODS.",
+  "description": "Project skills, repository context, and opt-in Ponytail implementation, review and debt.",
   "author": {
     "name": "Pedro Henrique Ferreira",
     "url": "https://github.com/PedroHRFerreira"
@@ -10,7 +10,12 @@
   "homepage": "https://github.com/PedroHRFerreira/rods-sdk",
   "repository": "https://github.com/PedroHRFerreira/rods-sdk",
   "license": "MIT",
-  "keywords": ["codex", "skills", "repository-context", "agent-governance"],
+  "keywords": [
+    "codex",
+    "skills",
+    "repository-context",
+    "agent-governance"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
@@ -19,7 +24,10 @@
         "longDescription": "Plan and generate agent skills for a project with RODS, then use its local Context Engine for focused repository retrieval.",
         "developerName": "Pedro Henrique Ferreira",
         "category": "Productivity",
-        "capabilities": ["Read", "Write"],
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
         "websiteURL": "https://github.com/PedroHRFerreira/rods-sdk",
         "privacyPolicyURL": "https://github.com/PedroHRFerreira/rods-sdk/blob/main/PRIVACY.md",
         "termsOfServiceURL": "https://github.com/PedroHRFerreira/rods-sdk/blob/main/TERMS.md",

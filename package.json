@@ -1,6 +1,6 @@
 {
   "name": "@pedrohrferreira/rods-sdk",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Agent governance framework with Context Engine retrieval and RTK-first token economy.",
   "author": "Pedro Henrique Ferreira",
   "license": "MIT",
@@ -11,7 +11,8 @@
     "templates",
     "LICENSE",
     "PRIVACY.md",
-    "TERMS.md"
+    "TERMS.md",
+    "plugins"
   ],
   "bin": {
     "rods": "bin/rods",
@@ -30,12 +31,15 @@
   },
   "homepage": "https://github.com/PedroHRFerreira/rods-sdk#readme",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/build-plugin.mjs",
     "prepare": "npm run build",
     "dev": "tsx src/cli.ts",
     "dev:mcp": "tsx src/mcp/server.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --import tsx test/*.test.ts"
+    "test": "node --test --test-concurrency=4 --import tsx test/*.test.ts",
+    "benchmark:context": "node scripts/benchmark-context.mjs",
+    "benchmark:flow": "node scripts/benchmark-flow.mjs",
+    "validate:plugin": "node scripts/validate-plugin.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.17.5",
@@ -51,6 +55,7 @@
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.12",
     "@types/node": "^22.13.4",
+    "js-tiktoken": "1.0.21",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3"
   },

@@ -10,9 +10,13 @@ export const ReviewSchema = z.object({ approved: z.boolean(), summary: z.string(
 export type ReviewResult = z.infer<typeof ReviewSchema>;
 export interface IAgentResult { output: string; exitCode: number; durationMs: number; inputTokens: number | null; outputTokens: number | null; review?: ReviewResult; modelClaimedApproved?: boolean; }
 
+export class AgentExecutionError extends Error {
+  constructor(message: string, readonly result: IAgentResult) { super(message); this.name = 'AgentExecutionError'; }
+}
+
 const REVIEW_JSON_SCHEMA = { type: 'object', additionalProperties: false, properties: { approved: { type: 'boolean' }, summary: { type: 'string' }, findings: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { severity: { enum: ['low','medium','high'] }, message: { type: 'string' }, file: { type: ['string','null'] } }, required: ['severity','message','file'] } } }, required: ['approved','summary','findings'] };
-const BANNED_ARGS = new Set(['--model','-m','--prompt','-p','--dangerously-bypass-approvals-and-sandbox','--dangerously-skip-permissions','--approval-mode','--yolo','-y','--sandbox','-s']);
-const BANNED_ARG_PREFIXES = ['--model=','--prompt=','--approval-mode=','--yolo=','--sandbox='];
+const BANNED_ARGS = new Set(['--model','-m','--prompt','-p','--dangerously-bypass-approvals-and-sandbox','--dangerously-skip-permissions','--approval-mode','--permission-mode','--yolo','-y','--sandbox','-s']);
+const BANNED_ARG_PREFIXES = ['--model=','--prompt=','--approval-mode=','--permission-mode=','--yolo=','--sandbox='];
 
 export function enforceApproval(review: ReviewResult, failOnSeverity: 'high' | 'medium' = 'high'): ReviewResult {
   const blocking = review.findings.some((finding) => finding.severity === 'high' || (failOnSeverity === 'medium' && finding.severity === 'medium'));
@@ -39,10 +43,34 @@ function validate(agent: AgentTarget, config: IAgentExecutionConfig, tier: Compl
   return validateAgentExecutionConfig({ agent, config, tier, phase });
 }
 
-function usageFrom(value: unknown): { input: number | null; output: number | null } {
-  let input = 0, output = 0, found = false;
-  const visit = (node: unknown) => { if (!node || typeof node !== 'object') return; const record = node as Record<string, unknown>; for (const [key, val] of Object.entries(record)) { if (typeof val === 'number' && /input.*tokens|prompt.*tokens/i.test(key)) { input += val; found = true; } else if (typeof val === 'number' && /output.*tokens|completion.*tokens/i.test(key)) { output += val; found = true; } else if (typeof val === 'object') visit(val); } };
-  visit(value); return { input: found ? input : null, output: found ? output : null };
+function count(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+function sumKnown(values: Array<number | null>): number | null {
+  return values.length && values.every((value) => value !== null) ? values.reduce<number>((sum, value) => sum + value!, 0) : null;
+}
+
+function usageFromCodex(values: unknown[]): { input: number | null; output: number | null } {
+  // Only terminal turn usage is authoritative. Cached input is already included;
+  // item usage and nested details are not additional consumption.
+  const turns = values.filter((value) => value && typeof value === 'object' && ['turn.completed', 'turn.failed'].includes((value as { type: string }).type)) as Array<{ usage?: { input_tokens?: unknown; output_tokens?: unknown } }>;
+  return { input: sumKnown(turns.map((turn) => count(turn.usage?.input_tokens))), output: sumKnown(turns.map((turn) => count(turn.usage?.output_tokens))) };
+}
+
+function usageFromClaude(value: unknown): { input: number | null; output: number | null } {
+  if (!value || typeof value !== 'object') return { input: null, output: null };
+  const envelope = value as Record<string, unknown>;
+  if (envelope.usage && typeof envelope.usage === 'object') {
+    const usage = envelope.usage as Record<string, unknown>;
+    const input = count(usage.input_tokens);
+    const cached = ['cache_read_input_tokens', 'cache_creation_input_tokens'].filter((key) => key in usage).map((key) => count(usage[key]));
+    return { input: input === null ? null : sumKnown([input, ...cached]), output: count(usage.output_tokens) };
+  }
+  const models = envelope.modelUsage;
+  if (!models || typeof models !== 'object') return { input: null, output: null };
+  const records = Object.values(models).filter((model): model is Record<string, unknown> => !!model && typeof model === 'object');
+  return { input: sumKnown(records.map((model) => sumKnown([count(model.inputTokens), ...['cacheReadInputTokens', 'cacheCreationInputTokens'].filter((key) => key in model).map((key) => count(model[key]))]))), output: sumKnown(records.map((model) => count(model.outputTokens))) };
 }
 
 function usageFromGemini(value: unknown): { input: number | null; output: number | null } {
@@ -51,17 +79,16 @@ function usageFromGemini(value: unknown): { input: number | null; output: number
   if (!stats || typeof stats !== 'object') return { input: null, output: null };
   const models = (stats as Record<string, unknown>).models;
   if (!models || typeof models !== 'object') return { input: null, output: null };
-  let input = 0, output = 0, foundInput = false, foundOutput = false;
+  const inputs: Array<number | null> = [], outputs: Array<number | null> = [];
   for (const model of Object.values(models as Record<string, unknown>)) {
     if (!model || typeof model !== 'object') continue;
     const tokens = (model as Record<string, unknown>).tokens;
     if (!tokens || typeof tokens !== 'object') continue;
     const prompt = (tokens as Record<string, unknown>).prompt;
     const candidates = (tokens as Record<string, unknown>).candidates;
-    if (typeof prompt === 'number') { input += prompt; foundInput = true; }
-    if (typeof candidates === 'number') { output += candidates; foundOutput = true; }
+    inputs.push(count(prompt)); outputs.push(count(candidates));
   }
-  return { input: foundInput ? input : null, output: foundOutput ? output : null };
+  return { input: sumKnown(inputs), output: sumKnown(outputs) };
 }
 
 export function extractOutput(agent: AgentTarget, stdout: string): { output: string; usage: { input: number | null; output: number | null } } {
@@ -74,8 +101,13 @@ export function extractOutput(agent: AgentTarget, stdout: string): { output: str
     }
   }
   const values = stdout.split(/\r?\n/).filter(Boolean).map((line) => { try { return JSON.parse(line) as unknown; } catch { return null; } }).filter((value) => value !== null);
-  const usage = usageFrom(values);
-  if (agent === 'claude') { const envelope = values.at(-1) as Record<string, unknown> | undefined; return { output: typeof envelope?.result === 'string' ? envelope.result : stdout.trim(), usage }; }
+  if (agent === 'claude') {
+    let envelope = values.at(-1) as Record<string, unknown> | undefined;
+    try { envelope = JSON.parse(stdout) as Record<string, unknown>; } catch { /* JSONL stream: use its final result envelope. */ }
+    const output = envelope?.structured_output !== undefined ? JSON.stringify(envelope.structured_output) : typeof envelope?.result === 'string' ? envelope.result : stdout.trim();
+    return { output, usage: usageFromClaude(envelope) };
+  }
+  const usage = usageFromCodex(values);
   const messages: string[] = [];
   const visit = (node: unknown) => { if (!node || typeof node !== 'object') return; const record = node as Record<string, unknown>; if (record.type === 'agent_message' && typeof record.text === 'string') messages.push(record.text); for (const val of Object.values(record)) if (typeof val === 'object') visit(val); };
   for (const value of values) visit(value);
@@ -95,10 +127,44 @@ export async function runAgent(input: { agent: AgentTarget; config: IAgentExecut
       ? ['--model',model,'--output-format','json','--approval-mode', input.review ? 'plan' : 'auto_edit', ...input.config.args, '--prompt', prompt]
       : ['--print','--model',model,'--output-format','json','--no-session-persistence','--permission-mode', input.review ? 'plan' : 'acceptEdits', ...(input.review ? ['--json-schema',JSON.stringify(REVIEW_JSON_SCHEMA)] : []), ...input.config.args, input.prompt];
   return await new Promise((resolve, reject) => {
-    const child = spawn(input.config.binary, args, { cwd: input.cwd, stdio: ['pipe','pipe','pipe'] }); let stdout = '', stderr = '', settled = false;
-    const finish = (error?: Error, code = -1) => { if (settled) return; settled = true; clearTimeout(timer); void fs.rm(schemaDir, { recursive: true, force: true }); if (error) { reject(error); return; } const parsed = extractOutput(input.agent, stdout); if (code !== 0) { reject(new Error(`${input.agent} exited ${code}: ${(stderr.trim() || parsed.output).slice(0, 4000)}`)); return; } try { const claimed = input.review ? ReviewSchema.parse(JSON.parse(parsed.output)) : undefined; const review = claimed ? enforceApproval(claimed, input.failOnSeverity) : undefined; resolve({ output: parsed.output, exitCode: code, durationMs: Date.now() - started, inputTokens: parsed.usage.input, outputTokens: parsed.usage.output, review, modelClaimedApproved: claimed?.approved }); } catch (cause) { reject(new Error(`Invalid structured review from ${input.agent}: ${cause instanceof Error ? cause.message : String(cause)}; output=${JSON.stringify(parsed.output.slice(0, 4000))}`)); } };
-    const timer = setTimeout(() => { child.kill('SIGTERM'); finish(new Error(`${input.agent} timed out after ${input.config.timeoutMs}ms`)); }, input.config.timeoutMs);
-    child.stdout.on('data', (chunk: Buffer) => { stdout += chunk.toString(); if (stdout.length > 2_000_000) { child.kill('SIGTERM'); finish(new Error(`${input.agent} output exceeded 2 MB`)); } }); child.stderr.on('data', (chunk: Buffer) => { stderr = (stderr + chunk.toString()).slice(-16_000); }); child.stdin.on('error', (error: NodeJS.ErrnoException) => { if (error.code !== 'EPIPE') finish(error); }); child.on('error', (error) => finish(error)); child.on('close', (code) => finish(undefined, code ?? -1));
+    const child = spawn(input.config.binary, args, { cwd: input.cwd, detached: process.platform !== 'win32', stdio: ['pipe','pipe','pipe'] }); let stdout = '', stderr = '', settled = false;
+    let executionError: Error | undefined;
+    let killTimer: ReturnType<typeof setTimeout> | undefined;
+    const terminate = (signal: NodeJS.Signals) => {
+      try { if (process.platform !== 'win32' && child.pid) process.kill(-child.pid, signal); else child.kill(signal); }
+      catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ESRCH') child.kill(signal); }
+    };
+    const finish = (error?: Error, code = -1) => {
+      if (settled) return;
+      settled = true; clearTimeout(timer); clearTimeout(killTimer); void fs.rm(schemaDir, { recursive: true, force: true });
+      const parsed = extractOutput(input.agent, stdout);
+      const result: IAgentResult = { output: parsed.output, exitCode: code, durationMs: Date.now() - started, inputTokens: parsed.usage.input, outputTokens: parsed.usage.output };
+      if (error || code !== 0) { reject(new AgentExecutionError(error?.message ?? `${input.agent} exited ${code}: ${(stderr.trim() || parsed.output).slice(0, 4000)}`, result)); return; }
+      try {
+        const claimed = input.review ? ReviewSchema.parse(JSON.parse(parsed.output)) : undefined;
+        resolve({ ...result, review: claimed ? enforceApproval(claimed, input.failOnSeverity) : undefined, modelClaimedApproved: claimed?.approved });
+      } catch (cause) {
+        reject(new AgentExecutionError(`Invalid structured review from ${input.agent}: ${cause instanceof Error ? cause.message : String(cause)}; output=${JSON.stringify(parsed.output.slice(0, 4000))}`, result));
+      }
+    };
+    const stop = (error: Error) => {
+      if (executionError) return;
+      executionError = error;
+      clearTimeout(timer);
+      terminate('SIGTERM'); killTimer = setTimeout(() => terminate('SIGKILL'), 1000);
+    };
+    const timer = setTimeout(() => stop(new Error(`${input.agent} timed out after ${input.config.timeoutMs}ms`)), input.config.timeoutMs);
+    child.stdout.on('data', (chunk: Buffer) => {
+      if (executionError) return;
+      stdout += chunk.toString();
+      if (stdout.length > 2_000_000) {
+        stdout = stdout.slice(0, 2_000_000);
+        stop(new Error(`${input.agent} output exceeded 2 MB`));
+      }
+    });
+    child.stderr.on('data', (chunk: Buffer) => { stderr = (stderr + chunk.toString()).slice(-16_000); });
+    child.stdin.on('error', (error: NodeJS.ErrnoException) => { if (error.code !== 'EPIPE') stop(error); });
+    child.on('error', (error) => finish(error)); child.on('close', (code) => finish(executionError, code ?? -1));
     if (input.agent === 'codex') child.stdin.end(input.prompt); else child.stdin.end();
   });
 }

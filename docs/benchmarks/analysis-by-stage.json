@@ -1,0 +1,273 @@
+{
+  "kind": "recorded-benchmark-audit",
+  "source": "flow-results.json",
+  "sourceSha256": "4f8f766896fe364e0210f06d96cdbc892570e3e674f2d2258be8b0fce509e34f",
+  "modelCallsForAudit": 0,
+  "control": {
+    "calls": 13,
+    "inputTokens": 1067115,
+    "outputTokens": 11496,
+    "totalTokens": 1078611,
+    "durationMs": 401813
+  },
+  "ponytail": {
+    "calls": 14,
+    "inputTokens": 1280754,
+    "outputTokens": 12732,
+    "totalTokens": 1293486,
+    "durationMs": 458468
+  },
+  "deltaTokens": 214875,
+  "changePercent": 19.92145453736334,
+  "extraInputTokens": 213639,
+  "extraOutputTokens": 1236,
+  "phases": [
+    {
+      "phase": "develop",
+      "control": {
+        "calls": 6,
+        "inputTokens": 654616,
+        "outputTokens": 6597,
+        "totalTokens": 661213,
+        "durationMs": 220223
+      },
+      "ponytail": {
+        "calls": 6,
+        "inputTokens": 708706,
+        "outputTokens": 7420,
+        "totalTokens": 716126,
+        "durationMs": 243641
+      },
+      "deltaTokens": 54913,
+      "changePercent": 8.304888137408062
+    },
+    {
+      "phase": "review",
+      "control": {
+        "calls": 5,
+        "inputTokens": 243364,
+        "outputTokens": 2809,
+        "totalTokens": 246173,
+        "durationMs": 115491
+      },
+      "ponytail": {
+        "calls": 6,
+        "inputTokens": 437182,
+        "outputTokens": 3676,
+        "totalTokens": 440858,
+        "durationMs": 156561
+      },
+      "deltaTokens": 194685,
+      "changePercent": 79.08462747742442
+    },
+    {
+      "phase": "patch",
+      "control": {
+        "calls": 2,
+        "inputTokens": 169135,
+        "outputTokens": 2090,
+        "totalTokens": 171225,
+        "durationMs": 66099
+      },
+      "ponytail": {
+        "calls": 2,
+        "inputTokens": 134866,
+        "outputTokens": 1636,
+        "totalTokens": 136502,
+        "durationMs": 58266
+      },
+      "deltaTokens": -34723,
+      "changePercent": -20.27916484158271
+    }
+  ],
+  "excludingConflictedCLICase": {
+    "control": {
+      "calls": 10,
+      "inputTokens": 817440,
+      "outputTokens": 8366,
+      "totalTokens": 825806,
+      "durationMs": 301435
+    },
+    "ponytail": {
+      "calls": 10,
+      "inputTokens": 977317,
+      "outputTokens": 9286,
+      "totalTokens": 986603,
+      "durationMs": 337143
+    }
+  },
+  "cases": [
+    {
+      "case": "pagination",
+      "comparable": true,
+      "controlTokens": 158915,
+      "ponytailTokens": 205320,
+      "deltaTokens": 46405,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "phases": [
+        {
+          "phase": "develop",
+          "controlTokens": 109554,
+          "ponytailTokens": 140319
+        },
+        {
+          "phase": "review",
+          "controlTokens": 49361,
+          "ponytailTokens": 65001
+        },
+        {
+          "phase": "patch",
+          "controlTokens": 0,
+          "ponytailTokens": 0
+        }
+      ]
+    },
+    {
+      "case": "path-validation",
+      "comparable": true,
+      "controlTokens": 201316,
+      "ponytailTokens": 210366,
+      "deltaTokens": 9050,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "phases": [
+        {
+          "phase": "develop",
+          "controlTokens": 134695,
+          "ponytailTokens": 104722
+        },
+        {
+          "phase": "review",
+          "controlTokens": 66621,
+          "ponytailTokens": 105644
+        },
+        {
+          "phase": "patch",
+          "controlTokens": 0,
+          "ponytailTokens": 0
+        }
+      ]
+    },
+    {
+      "case": "partial-telemetry",
+      "comparable": true,
+      "controlTokens": 130308,
+      "ponytailTokens": 174235,
+      "deltaTokens": 43927,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "phases": [
+        {
+          "phase": "develop",
+          "controlTokens": 81228,
+          "ponytailTokens": 106748
+        },
+        {
+          "phase": "review",
+          "controlTokens": 49080,
+          "ponytailTokens": 67487
+        },
+        {
+          "phase": "patch",
+          "controlTokens": 0,
+          "ponytailTokens": 0
+        }
+      ]
+    },
+    {
+      "case": "cli-text-json",
+      "comparable": true,
+      "controlTokens": 252805,
+      "ponytailTokens": 306883,
+      "deltaTokens": 54078,
+      "testsPreserved": false,
+      "controlStatus": "max_iterations",
+      "ponytailStatus": "max_iterations",
+      "phases": [
+        {
+          "phase": "develop",
+          "controlTokens": 81580,
+          "ponytailTokens": 103401
+        },
+        {
+          "phase": "review",
+          "controlTokens": 0,
+          "ponytailTokens": 66980
+        },
+        {
+          "phase": "patch",
+          "controlTokens": 171225,
+          "ponytailTokens": 136502
+        }
+      ]
+    },
+    {
+      "case": "caller-contract",
+      "comparable": true,
+      "controlTokens": 186301,
+      "ponytailTokens": 189963,
+      "deltaTokens": 3662,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "phases": [
+        {
+          "phase": "develop",
+          "controlTokens": 137214,
+          "ponytailTokens": 122033
+        },
+        {
+          "phase": "review",
+          "controlTokens": 49087,
+          "ponytailTokens": 67930
+        },
+        {
+          "phase": "patch",
+          "controlTokens": 0,
+          "ponytailTokens": 0
+        }
+      ]
+    },
+    {
+      "case": "alias-refactor",
+      "comparable": true,
+      "controlTokens": 148966,
+      "ponytailTokens": 206719,
+      "deltaTokens": 57753,
+      "testsPreserved": true,
+      "controlStatus": "approved",
+      "ponytailStatus": "approved",
+      "phases": [
+        {
+          "phase": "develop",
+          "controlTokens": 116942,
+          "ponytailTokens": 138903
+        },
+        {
+          "phase": "review",
+          "controlTokens": 32024,
+          "ponytailTokens": 67816
+        },
+        {
+          "phase": "patch",
+          "controlTokens": 0,
+          "ponytailTokens": 0
+        }
+      ]
+    }
+  ],
+  "injectedText": {
+    "countedOncePerCliCall": 5364,
+    "note": "Offline text count; does not measure repeated prefix input during CLI tool interactions or billing."
+  },
+  "limitations": [
+    "One observation per case and treatment; no causal attribution or significance claim.",
+    "Original CLI event streams were not persisted; tool call counts, repeated reads and cache savings cannot be recovered.",
+    "CLI case has conflicting task and acceptance contracts; keep its failed results visible.",
+    "Passing fixtures do not establish equal quality across arbitrary repositories."
+  ]
+}

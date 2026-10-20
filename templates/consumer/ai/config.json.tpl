@@ -55,6 +55,10 @@
     "caveman": {
       "enabled": false,
       "mode": "opt-in"
+    },
+    "ponytail": {
+      "enabled": false,
+      "interactiveMode": "off"
     }
   },
   "workflow": {

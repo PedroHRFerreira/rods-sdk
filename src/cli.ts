@@ -15,6 +15,7 @@ import { registerSearchCommand } from "./commands/search.js";
 import { registerStatsCommand } from "./commands/stats.js";
 import { registerUpgradeCommand } from "./commands/upgrade.js";
 import { registerLocalCommands } from "./commands/local.js";
+import { registerPonytailCommand } from "./commands/ponytail.js";
 import { formatCliError, localCliError } from "./utils/errors.js";
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
@@ -44,6 +45,7 @@ registerInitCommand(program);
 registerAdapterCommand(program);
 registerUpgradeCommand(program);
 registerLocalCommands(program);
+registerPonytailCommand(program);
 
 try {
   await program.parseAsync(process.argv);

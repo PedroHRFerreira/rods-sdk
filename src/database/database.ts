@@ -34,6 +34,24 @@ export interface IFlowFinding {
   createdAt: string;
 }
 
+export interface IFlowRun {
+  id: string; projectId: number; task: string; mode: string; tier: string; status: string;
+  worktreePath: string | null; patchPath: string | null; iterations: number;
+  createdAt: string; finishedAt: string | null; error: string | null;
+  branchName: string | null; baseHead: string | null; adaptersJson: string | null; cleanedAt: string | null;
+}
+
+export interface IFlowStep {
+  id: number; runId: string; phase: string; agent: string; model: string; status: string;
+  iteration: number | null; durationMs: number; inputTokens: number | null; outputTokens: number | null;
+  exitCode: number | null; summary: string | null; error: string | null;
+  modelClaimedApproved: number | null; approved: number | null; createdAt: string;
+}
+
+export interface IShortcut {
+  key: string; file: string; line: number; marker: string; comment: string; ceiling: string; upgrade: string | null; noTrigger: boolean;
+}
+
 export class ContextDatabase {
   private readonly db: Database.Database;
   readonly databasePath: string;
@@ -221,12 +239,59 @@ export class ContextDatabase {
     return true;
   }
 
-  createFlowRun(input: { id: string; projectId: number; task: string; mode: string; tier: string; status: string; worktreePath?: string }): void {
-    this.db.prepare('INSERT INTO flow_runs (id, projectId, task, mode, tier, status, worktreePath, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(input.id, input.projectId, input.task, input.mode, input.tier, input.status, input.worktreePath ?? null, new Date().toISOString());
+  createFlowRun(input: { id: string; projectId: number; task: string; mode: string; tier: string; status: string; worktreePath?: string; branchName?: string; baseHead?: string; adapters?: unknown }): void {
+    this.db.prepare('INSERT INTO flow_runs (id, projectId, task, mode, tier, status, worktreePath, branchName, baseHead, adaptersJson, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(input.id, input.projectId, input.task, input.mode, input.tier, input.status, input.worktreePath ?? null, input.branchName ?? null, input.baseHead ?? null, input.adapters === undefined ? null : JSON.stringify(input.adapters), new Date().toISOString());
   }
 
-  addFlowStep(input: { runId: string; phase: string; agent: string; model: string; status: string; durationMs: number; inputTokens?: number | null; outputTokens?: number | null; exitCode?: number | null; summary?: string; error?: string; modelClaimedApproved?: boolean | null; approved?: boolean | null }): void {
-    this.db.prepare('INSERT INTO flow_steps (runId, phase, agent, model, status, durationMs, inputTokens, outputTokens, exitCode, summary, error, modelClaimedApproved, approved, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(input.runId, input.phase, input.agent, input.model, input.status, input.durationMs, input.inputTokens ?? null, input.outputTokens ?? null, input.exitCode ?? null, input.summary ?? null, input.error ?? null, input.modelClaimedApproved == null ? null : Number(input.modelClaimedApproved), input.approved == null ? null : Number(input.approved), new Date().toISOString());
+  addFlowStep(input: { runId: string; phase: string; agent: string; model: string; status: string; durationMs: number; iteration?: number; inputTokens?: number | null; outputTokens?: number | null; exitCode?: number | null; summary?: string; error?: string; modelClaimedApproved?: boolean | null; approved?: boolean | null }): void {
+    this.db.prepare('INSERT INTO flow_steps (runId, phase, agent, model, status, durationMs, inputTokens, outputTokens, exitCode, summary, error, modelClaimedApproved, approved, iteration, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(input.runId, input.phase, input.agent, input.model, input.status, input.durationMs, input.inputTokens ?? null, input.outputTokens ?? null, input.exitCode ?? null, input.summary ?? null, input.error ?? null, input.modelClaimedApproved == null ? null : Number(input.modelClaimedApproved), input.approved == null ? null : Number(input.approved), input.iteration ?? null, new Date().toISOString());
+  }
+
+  listFlowRuns(projectId: number): IFlowRun[] {
+    return this.db.prepare('SELECT * FROM flow_runs WHERE projectId = ? ORDER BY createdAt DESC, rowid DESC').all(projectId) as IFlowRun[];
+  }
+
+  getFlowRun(projectId: number, id?: string): IFlowRun | null {
+    return (id ? this.db.prepare('SELECT * FROM flow_runs WHERE projectId = ? AND id = ?').get(projectId, id) : this.db.prepare('SELECT * FROM flow_runs WHERE projectId = ? ORDER BY createdAt DESC, rowid DESC LIMIT 1').get(projectId)) as IFlowRun | undefined ?? null;
+  }
+
+  listFlowSteps(runId: string): IFlowStep[] {
+    return this.db.prepare('SELECT * FROM flow_steps WHERE runId = ? ORDER BY id').all(runId) as IFlowStep[];
+  }
+
+  markFlowCleaned(id: string, patchPath?: string): void {
+    this.db.prepare('UPDATE flow_runs SET cleanedAt = ?, patchPath = COALESCE(?, patchPath) WHERE id = ?').run(new Date().toISOString(), patchPath ?? null, id);
+  }
+
+  setFlowPatchPath(id: string, patchPath: string): void {
+    this.db.prepare('UPDATE flow_runs SET patchPath = ? WHERE id = ?').run(patchPath, id);
+  }
+
+  pruneFlowFindings(projectId: number, cutoff: string, severities: IFlowFinding['severity'][], apply = false): { ids: number[]; deleted: number } {
+    if (!severities.length || severities.some((value) => !['low', 'medium', 'high'].includes(value)) || !Number.isFinite(Date.parse(cutoff))) throw new Error('Invalid findings retention policy');
+    return this.db.transaction(() => {
+      const placeholders = severities.map(() => '?').join(',');
+      const rows = this.db.prepare(`SELECT f.id FROM flow_findings f JOIN flow_runs r ON r.id = f.runId WHERE f.projectId = ? AND f.createdAt < ? AND f.severity IN (${placeholders}) AND r.status != 'running' AND r.finishedAt IS NOT NULL ORDER BY f.id`).all(projectId, cutoff, ...severities) as Array<{ id: number }>;
+      if (apply) { const remove = this.db.prepare('DELETE FROM flow_findings WHERE id = ? AND projectId = ?'); for (const row of rows) remove.run(row.id, projectId); }
+      return { ids: rows.map((row) => row.id), deleted: apply ? rows.length : 0 };
+    })();
+  }
+
+  reconcileFlowShortcuts(projectId: number, rows: IShortcut[], runId?: string): void {
+    this.db.transaction(() => {
+      const now = new Date().toISOString();
+      const insert = this.db.prepare(`INSERT INTO flow_shortcuts (projectId, key, runId, file, line, marker, comment, ceiling, upgrade, noTrigger, firstSeenAt, lastSeenAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(projectId, key) DO UPDATE SET runId=excluded.runId, file=excluded.file, line=excluded.line, comment=excluded.comment, ceiling=excluded.ceiling, upgrade=excluded.upgrade, noTrigger=excluded.noTrigger, lastSeenAt=excluded.lastSeenAt`);
+      const keys = new Set(rows.map((row) => row.key));
+      for (const row of this.db.prepare('SELECT key FROM flow_shortcuts WHERE projectId = ?').all(projectId) as Array<{ key: string }>) {
+        if (!keys.has(row.key)) this.db.prepare('DELETE FROM flow_shortcuts WHERE projectId = ? AND key = ?').run(projectId, row.key);
+      }
+      for (const row of rows) insert.run(projectId, row.key, runId ?? null, row.file, row.line, row.marker, row.comment, row.ceiling, row.upgrade, Number(row.noTrigger), now, now);
+    })();
+  }
+
+  listFlowShortcuts(projectId: number, file?: string): Array<IShortcut & { runId: string | null; firstSeenAt: string; lastSeenAt: string }> {
+    const rows = (file === undefined ? this.db.prepare('SELECT * FROM flow_shortcuts WHERE projectId = ? ORDER BY file, line').all(projectId) : this.db.prepare('SELECT * FROM flow_shortcuts WHERE projectId = ? AND file = ? ORDER BY line').all(projectId, file)) as Array<IShortcut & { runId: string | null; firstSeenAt: string; lastSeenAt: string }>;
+    return rows.map((row) => ({ ...row, noTrigger: Boolean(row.noTrigger) }));
   }
 
   addFlowFinding(input: { projectId: number; runId: string; file?: string | null; severity: 'low' | 'medium' | 'high'; message: string; messageNorm: string }): IFlowFinding {

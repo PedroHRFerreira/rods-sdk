@@ -34,13 +34,14 @@ export function registerAdapterCommand(program: Command): void {
     .argument('<name>', 'adapter name')
     .argument('[path]', 'project root path', '.')
     .option('--force', 'overwrite generated adapter note')
+    .option('--interactive', 'enable full permanent project instructions (ponytail only; project with adapter sync)')
     .description('Enable an optional adapter in .ai/config.json')
-    .action(async (name: string, targetPath: string, options: { force?: boolean }) => {
+    .action(async (name: string, targetPath: string, options: { force?: boolean; interactive?: boolean }) => {
       if (!isAdapterName(name)) {
         throw new Error(`Unknown adapter: ${name}`);
       }
 
-      const result = await enableAdapter(path.resolve(targetPath), name, { force: options.force });
+      const result = await enableAdapter(path.resolve(targetPath), name, { force: options.force, interactive: options.interactive });
       console.log(`adapter=${result.adapter} enabled=true config=${result.configPath}`);
 
       for (const file of result.files) {
@@ -108,6 +109,7 @@ export function registerAdapterCommand(program: Command): void {
           if (report.enabled && !report.installed) {
             hasFailure = true;
           }
+          if (report.conflict !== 'none') console.error(`warning=${JSON.stringify(report.conflict)}; interactive use remains available; flow preflight refuses this overlap`);
         }
       }
 

@@ -166,7 +166,7 @@ export function runMigrations(db: Database.Database): IMigrationReport[] {
 
   `);
 
-  const reports = [migrateScope(db), migrateCacheScope(db), migrateQaValidityPolicy(db), migrateFlowReviewMetadata(db)];
+  const reports = [migrateScope(db), migrateCacheScope(db), migrateQaValidityPolicy(db), migrateFlowReviewMetadata(db), migrateFlowObservability(db)];
   db.exec('CREATE INDEX IF NOT EXISTS idx_chunks_scope ON chunks(scope)');
   db.exec('CREATE INDEX IF NOT EXISTS idx_cache_scope ON cache(scope)');
   createChunkTriggers(db);
@@ -198,7 +198,44 @@ function createQaTriggers(db: Database.Database): void {
 }
 
 export function inspectMigrations(db: Database.Database): IMigrationReport[] {
-  return [inspectScopeMigration(db), inspectCacheScopeMigration(db), inspectQaValidityPolicy(db), inspectFlowReviewMetadata(db)];
+  return [inspectScopeMigration(db), inspectCacheScopeMigration(db), inspectQaValidityPolicy(db), inspectFlowReviewMetadata(db), inspectFlowObservability(db)];
+}
+
+function inspectFlowObservability(db: Database.Database): IMigrationReport {
+  const ready = ['branchName', 'baseHead', 'adaptersJson', 'cleanedAt'].every((column) => hasColumn(db, 'flow_runs', column))
+    && hasColumn(db, 'flow_steps', 'iteration') && tableExists(db, 'flow_shortcuts');
+  return { migration: 'flow-observability', status: ready ? 'unchanged' : 'would-migrate' };
+}
+
+function migrateFlowObservability(db: Database.Database): IMigrationReport {
+  const inspection = inspectFlowObservability(db);
+  if (inspection.status === 'unchanged') return inspection;
+  db.transaction(() => {
+    for (const column of ['branchName', 'baseHead', 'adaptersJson', 'cleanedAt']) {
+      if (!hasColumn(db, 'flow_runs', column)) db.exec(`ALTER TABLE flow_runs ADD COLUMN ${column} TEXT`);
+    }
+    if (!hasColumn(db, 'flow_steps', 'iteration')) db.exec('ALTER TABLE flow_steps ADD COLUMN iteration INTEGER');
+    db.exec(`CREATE TABLE IF NOT EXISTS flow_shortcuts (
+      projectId INTEGER NOT NULL,
+      key TEXT NOT NULL,
+      runId TEXT,
+      file TEXT NOT NULL,
+      line INTEGER NOT NULL,
+      marker TEXT NOT NULL,
+      comment TEXT NOT NULL,
+      ceiling TEXT NOT NULL,
+      upgrade TEXT,
+      noTrigger INTEGER NOT NULL,
+      firstSeenAt TEXT NOT NULL,
+      lastSeenAt TEXT NOT NULL,
+      PRIMARY KEY(projectId, key),
+      FOREIGN KEY(projectId) REFERENCES projects(id) ON DELETE CASCADE,
+      FOREIGN KEY(runId) REFERENCES flow_runs(id) ON DELETE SET NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_flow_shortcuts_file ON flow_shortcuts(projectId, file);
+    CREATE INDEX IF NOT EXISTS idx_flow_findings_retention ON flow_findings(projectId, severity, createdAt);`);
+  })();
+  return { migration: 'flow-observability', status: 'changed' };
 }
 
 function migrateFlowReviewMetadata(db: Database.Database): IMigrationReport {

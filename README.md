@@ -252,7 +252,7 @@ com modelos configurados para os três tiers, `workflow.testCommand`,
 potencial. Para um primeiro uso real, comece com uma iteração, confira os
 tokens reportados e aumente o limite conscientemente. O contexto de revisão é
 opt-in e limitado a cinco snippets; o diff enviado à revisão tem teto de
-12 mil caracteres.
+50 mil caracteres. O resumo persistido da revisão tem limite de 12 mil.
 
 ### Preparar Local-First
 
@@ -481,7 +481,7 @@ Defina `CONTEXT_ENGINE_HOME` para isolar o armazenamento em testes ou experiment
 - O chunking usa heurísticas simples de estrutura e linhas vazias; ele não é um parser por linguagem.
 - O schema reserva campos de metadados de embedding para busca híbrida futura, sem implementar embeddings no MVP.
 
-Ao atualizar para a versão com chunking sensível à estrutura, a próxima execução de `rods ingest` reindexará o projeto inteiro uma única vez. As execuções seguintes voltarão a pular arquivos sem alterações normalmente.
+Ao atualizar o algoritmo de chunking heurístico, a próxima execução de `rods ingest` reindexará o projeto inteiro uma única vez. As execuções seguintes voltarão a pular arquivos sem alterações normalmente. As fronteiras usam sinais como fechamento de blocos, declarações e linhas vazias, sem AST ou parser por linguagem.
 
 ## Governança
 
@@ -623,17 +623,102 @@ Cada adapter aplica o modo de permissão apropriado ao papel: Codex usa sandbox 
 
 Antes da chamada ao revisor, o flow executa `workflow.testCommand` sem shell, quando configurado. Falha, timeout ou binário ausente geram um finding `high` e evitam a chamada de LLM naquela iteração. Depois da resposta, `failOnSeverity` reconcilia `approved` com os próprios findings do modelo; por padrão, qualquer finding `high` bloqueia a aprovação.
 
-O diff de revisão mantém orçamento máximo de 12 mil caracteres sem cortar patches no meio. Arquivos omitidos são declarados no prompt e continuam disponíveis no worktree somente leitura. Findings históricos do mesmo arquivo são agrupados por overlap lexical mínimo de `0.50`; até três padrões recorrentes entram no prompt, e `rods flow findings --file <path>` permite consultá-los manualmente. A retenção/prune desse histórico permanece dívida explícita; o flow reporta quantos findings e comparações foram consultados.
+O diff de revisão mantém orçamento máximo de 50 mil caracteres sem cortar patches no meio. Arquivos omitidos são declarados no prompt e continuam disponíveis no worktree somente leitura. Findings históricos do mesmo arquivo são agrupados por overlap lexical mínimo de `0.50`; até três padrões recorrentes entram no prompt, e `rods flow findings --file <path>` permite consultá-los manualmente. A poda é explícita; o flow reporta quantos findings e comparações foram consultados. O limite de 12 mil caracteres se aplica ao resumo persistido da revisão, não ao diff.
 
 `workflow.reviewContext` é opt-in. Quando habilitado, o revisor recebe no máximo cinco snippets compactos do Context Engine, sempre filtrados pelo projeto atual e sem leitura de chunks completos. Ausência de índice é fail-open e fica registrada nos metadados da etapa.
 
-O workspace original não recebe alterações durante o desenvolvimento e a
-revisão. Ao final de um flow aprovado, o RODS promove automaticamente o patch
-somente se o branch e o HEAD originais permanecerem inalterados; se essa guarda
-falhar, o patch é preservado em `/tmp` e não é aplicado. Flows não aprovados
-também preservam worktree e patch para inspeção ou aplicação manual. Uso de
-tokens é extraído apenas quando a saída JSON oficial da CLI o fornece; etapas
-sem dados aparecem como `unavailable`.
+Quando aprovado, o flow verifica a branch e o HEAD originais, valida o patch e o aplica ao workspace original. Sem aprovação, ou se a promoção falhar, mantém a worktree e o patch recuperável; não faz commit automaticamente. Uso de tokens vem dos campos oficiais de cada CLI, sem somar totais e subtotais duplicados. Dados ausentes aparecem como `unavailable`, inclusive quando uma chamada falha; zero só representa um contador informado como zero.
+
+### Ponytail: skill, flow e instruções permanentes
+
+O plugin `plugins/rods-sdk` distribui `ponytail`, `ponytail-review` e `ponytail-debt`, adaptadas de [DietrichGebert/ponytail v5.3.2](https://github.com/DietrichGebert/ponytail/tree/16352ac229eb08a9598dcae48fe9f2b342567d86), com atribuição MIT. Não instala o Ponytail externo nem adiciona hooks.
+
+Para instalar o plugin localmente, use o diretório `plugins` deste checkout ou do pacote npm instalado:
+
+```bash
+# Codex: registre o catálogo local e instale explicitamente.
+codex plugin marketplace add /caminho/absoluto/rods-sdk/plugins
+codex plugin add rods-sdk@rods-sdk
+
+# Claude: estes são comandos enviados na sessão interativa.
+/plugin marketplace add /caminho/absoluto/rods-sdk/plugins
+/plugin install rods-sdk@rods-sdk
+
+# Alternativa Claude, apenas para a sessão atual:
+claude --plugin-dir /caminho/absoluto/rods-sdk/plugins/rods-sdk
+```
+
+No chat, mencione `$rods-sdk:ponytail`, `$rods-sdk:ponytail-review` ou `$rods-sdk:ponytail-debt` no Codex; no Claude, use `/rods-sdk:ponytail`, `/rods-sdk:ponytail-review` ou `/rods-sdk:ponytail-debt`. A descoberta automática continua disponível. A lista inicial contém metadados compactos; o corpo só carrega quando a skill é usada, e pode permanecer no contexto dos turnos seguintes. Veja [OpenAI Docs](https://learn.chatgpt.com/docs/build-skills) e [Claude Code](https://code.claude.com/docs/en/skills).
+
+O adapter do flow é independente da instalação das skills:
+
+```bash
+rods adapter enable ponytail
+rods flow run "minha tarefa" --mode codex
+
+# Opt-in adicional: instruções permanentes no projeto.
+rods adapter enable ponytail --interactive
+rods adapter sync --target codex   # bloco gerenciado em AGENTS.md
+rods adapter sync --target claude  # bloco gerenciado em CLAUDE.md
+rods ponytail lite
+rods ponytail full
+rods ponytail off
+```
+
+O modo interativo nasce `off`; `--interactive` escolhe `full`. `lite` preserva mudança mínima completa, reuso, validação e testes proporcionais; `full` incorpora o conjunto compacto completo. O comando `rods ponytail` muda somente os blocos permanentes dos targets configurados ou já projetados, preserva o texto do usuário e não desliga o adapter do flow nem remove skills. Abra uma nova sessão para descartar instruções já carregadas.
+
+No flow, as instruções de implementação entram uma vez por chamada de desenvolvimento/correção; o reviewer recebe regras próprias e mantém JSON estruturado. Blocos permanentes são temporariamente esvaziados na worktree e restaurados antes de testes/diffs, inclusive em falhas. O doctor distingue skills instaladas de regras ativas: sobreposição ativa com Caveman ou hooks de compressão bloqueia o flow; no uso interativo gera aviso. RTK continua independente.
+
+### Relatórios, ledger e manutenção
+
+```bash
+rods flow report --root . --json             # último run deste projeto
+rods flow report <runId> --prices prices.json --json
+rods flow debt --json                        # varredura somente leitura
+rods flow debt --persist                     # persistência explícita
+rods flow findings --file src/app.ts --source all --json
+rods flow findings --source shortcut --json
+rods flow findings prune --dry-run
+rods flow findings prune --older-than 90 --severity low,medium --apply
+rods flow clean --dry-run
+rods flow clean --apply
+```
+
+Relatórios mostram etapas, modelos, iterações, duração e cobertura da telemetria. Etapas de sistema não contam como chamadas de modelo sem dados. Runs anteriores à migração conservam seus dados e mostram metadados novos ausentes como indisponíveis.
+
+O arquivo opcional de preços tem tarifas em USD por milhão de tokens:
+
+```json
+{
+  "currency": "USD",
+  "rates": {
+    "codex": {
+      "seu-modelo": { "inputPerMillion": 1, "outputPerMillion": 2 }
+    }
+  }
+}
+```
+
+Esses valores são apenas exemplo de formato. A estimativa é nominal, sem descontos de cache; não representa faturamento real. Sem tarifa ou contadores completos, o custo total fica indisponível e os subtotais conhecidos aparecem separados.
+
+O ledger reconhece comentários `shortcut: <limite>, <gatilho de revisão>` e o marcador legado `ponytail:`. Respeita arquivos ignorados, evita duplicações e sinaliza `no-trigger`. Runs com Ponytail coletam o ledger automaticamente após uma varredura completa. Decisões de simplificação não viram findings bloqueantes nem alimentam recorrência de bugs.
+
+Nenhum run executa poda automática. A prévia de findings usa 90 dias e severidades `low,medium` por padrão; `high` exige seleção explícita. A limpeza verifica associação com o run e salva um patch binário durável, incluindo arquivos novos, antes de remover recursos. Runs ativos, branches com commits adicionais, caminhos sem procedência, submódulos e arquivos ignorados sem recuperação ficam preservados com motivo explícito. Histórico e patches não são apagados.
+
+### Medição reproduzível
+
+```bash
+npm run build
+npm run validate:plugin
+npm run benchmark:context -- --output docs/benchmarks/context-cost.json
+npm run benchmark:flow -- --model <modelo-configurado> --effort high --output docs/benchmarks/flow-results.json
+```
+
+A contagem local usa `js-tiktoken` fixado em desenvolvimento e `o200k_base` empacotado, sem rede ou chamadas de modelo. Conta corpos/blocos distribuídos e modela os metadados de descoberta; enquadramento privado e truncamento dos agentes ficam fora da contagem. Para Claude, é uma estimativa comparável de texto, não seu tokenizer nem cobrança. Os targets são medidos separadamente.
+
+Os seis casos versionados são executados com e sem adapter, em 12 flows Codex isolados, com o mesmo modelo nos dois papéis, até três iterações e testes externos à worktree. Plugins, hooks, instruções permanentes e descoberta de skills do host ficam desativados nos dois grupos. Resultados são exploratórios; falhas e cobertura incompleta permanecem visíveis. Consulte [custos de contexto](docs/benchmarks/context-cost.json) e [resultados dos flows](docs/benchmarks/flow-results.json). Ponytail permanece opt-in, independentemente do resultado.
+
+Na [rodada de 20/10/2026](docs/benchmarks/README.md), o consumo de entrada + saída foi de **1.078.611 para 1.293.486 tokens (+19,9%)**. Cinco das seis tarefas passaram em cada grupo; o caso CLI falhou nos dois e contém uma ambiguidade de contrato documentada. A rodada não demonstrou economia. Os blocos permanentes custaram 0/101/497 tokens em `off`/`lite`/`full`, respectivamente, com o encoding local declarado.
 
 Configurações v2 com `modelAdviceOnly` são interpretadas como `advisory`. Rode `rods upgrade --dry-run` antes de atualizar o template; arquivos `.ai/config.json` customizados são preservados e devem receber os novos campos manualmente.
 

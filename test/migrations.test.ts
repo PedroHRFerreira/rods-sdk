@@ -6,6 +6,29 @@ import Database from 'better-sqlite3';
 import { test } from 'node:test';
 import { inspectMigrations, runMigrations } from '../src/database/migrations.js';
 
+test('flow observability migration preserves historical rows with unknown provenance and iteration', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'flow-observability-migration-'));
+  const db = new Database(path.join(root, 'context.db'));
+  try {
+    runMigrations(db);
+    db.exec(`INSERT INTO projects (id,name,root,createdAt,updatedAt) VALUES (1,'old','/old','created','updated');
+      INSERT INTO flow_runs (id,projectId,task,mode,tier,status,createdAt) VALUES ('old-run',1,'task','codex','simple','failed','created');
+      INSERT INTO flow_steps (runId,phase,agent,model,status,durationMs,inputTokens,createdAt) VALUES ('old-run','develop','codex','old-model','failed',10,42,'created');
+      DROP TABLE flow_shortcuts;
+      ALTER TABLE flow_runs DROP COLUMN branchName;
+      ALTER TABLE flow_runs DROP COLUMN baseHead;
+      ALTER TABLE flow_runs DROP COLUMN adaptersJson;
+      ALTER TABLE flow_runs DROP COLUMN cleanedAt;
+      ALTER TABLE flow_steps DROP COLUMN iteration;`);
+    assert.equal(inspectMigrations(db).find((entry) => entry.migration === 'flow-observability')!.status, 'would-migrate');
+    assert.equal(runMigrations(db).find((entry) => entry.migration === 'flow-observability')!.status, 'changed');
+    const run = db.prepare('SELECT branchName,baseHead,adaptersJson FROM flow_runs WHERE id=?').get('old-run');
+    assert.deepEqual(run, { branchName: null, baseHead: null, adaptersJson: null });
+    assert.deepEqual(db.prepare('SELECT inputTokens,iteration FROM flow_steps WHERE runId=?').get('old-run'), { inputTokens: 42, iteration: null });
+    assert.equal(runMigrations(db).find((entry) => entry.migration === 'flow-observability')!.status, 'unchanged');
+  } finally { db.close(); }
+});
+
 test('runMigrations backfills scope for pre-scope databases without data loss', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'context-migration-'));
   const dbPath = path.join(root, 'context.db');

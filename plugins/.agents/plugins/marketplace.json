@@ -1,0 +1,17 @@
+{
+  "name": "rods-sdk",
+  "plugins": [
+    {
+      "name": "rods-sdk",
+      "source": {
+        "source": "local",
+        "path": "./rods-sdk"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
