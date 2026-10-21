@@ -174,8 +174,14 @@ rods init /caminho/para/meu-projeto
 ```
 
 Em terminal interativo, `rods init` abre uma conversa para planejar as skills.
-Ele pede a CLI e o modelo, apresenta um plano revisável e a prévia das skills,
-e só grava após confirmação. Arquivos ignorados e sensíveis ficam fora da
+Use ↑/↓ e Enter para escolher a CLI instalada, o modelo e as respostas às
+perguntas sobre o projeto. A lista reúne modelos configurados e sugestões;
+“Outro modelo”, “Outra resposta” e “Outra alteração” permitem texto livre.
+O wizard apresenta um plano revisável e a prévia das skills, e só grava após
+selecionar “Aplicar e inicializar” (o padrão é “Não aplicar”). Ctrl+C cancela
+o planejamento e remove a cópia temporária. Cada chamada à CLI tem limite
+padrão de 10 minutos; falhas mostram os diagnósticos disponíveis, inclusive
+eventos de erro JSON do Codex. Arquivos ignorados e sensíveis ficam fora da
 cópia temporária analisada pela CLI. Sem terminal interativo ou com
 `--no-plan`, mantém o scaffold determinístico. A escolha do modelo vale
 apenas para essa geração. O assistente preserva skills personalizadas;

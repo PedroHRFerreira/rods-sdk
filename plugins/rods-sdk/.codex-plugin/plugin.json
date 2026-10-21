@@ -1,6 +1,6 @@
 {
   "name": "rods-sdk",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Project skills, repository context, and opt-in Ponytail implementation, review and debt.",
   "author": {
     "name": "Pedro Henrique Ferreira",

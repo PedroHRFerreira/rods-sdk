@@ -12,7 +12,67 @@ import { AGENT_TARGET_IDS, loadGovernanceConfig, syncAdapters, type AgentTarget 
 
 export interface SkillDraft { name: string; description: string; content: string }
 export interface SkillProposal { plan: string; skills: SkillDraft[] }
-export interface WizardIO { ask(question: string): Promise<string>; write(message: string): void }
+export interface WizardChoice { label: string; value: string }
+export interface WizardIO {
+  ask(question: string): Promise<string>;
+  select?(question: string, choices: WizardChoice[], defaultValue?: string): Promise<string>;
+  write(message: string): void;
+}
+const MODEL_SUGGESTIONS: Record<AgentTarget, string[]> = {
+  codex: ['gpt-6.1-sol'], claude: ['sonnet', 'opus', 'haiku'], gemini: ['auto', 'pro', 'flash']
+};
+
+async function select(io: WizardIO, question: string, choices: WizardChoice[], defaultValue = choices[0].value): Promise<string> {
+  for (;;) {
+    if (io.select) {
+      const value = await io.select(question, choices, defaultValue);
+      if (!choices.some((choice) => choice.value === value)) throw new Error('Invalid wizard selection');
+      return value;
+    }
+    const defaultIndex = choices.findIndex((choice) => choice.value === defaultValue) + 1;
+    const answer = (await io.ask(`${question}\n${choices.map((choice, index) => `${index + 1}. ${choice.label}`).join('\n')}\n[${defaultIndex}]: `)).trim();
+    if (!answer) return defaultValue;
+    const index = /^\d+$/.test(answer) ? Number(answer) - 1 : -1;
+    if (choices[index]) return choices[index].value;
+    io.write('Selecione uma opção válida.');
+  }
+}
+
+async function requiredAnswer(io: WizardIO, question: string): Promise<string> {
+  for (;;) {
+    const answer = (await io.ask(question)).trim();
+    if (answer) return answer;
+    io.write('Informe uma resposta.');
+  }
+}
+
+function questionChoices(value: unknown): WizardChoice[] {
+  if (value === undefined) return [{ label: 'Decidir com base no projeto', value: 'Decida com base nas evidências do projeto.' }];
+  if (!Array.isArray(value) || value.length < 2 || value.length > 4 || value.some((choice) => typeof choice !== 'string' || !choice.trim())) {
+    throw new Error('Planning CLI returned invalid question choices: expected 2 to 4 distinct non-empty strings');
+  }
+  const choices = (value as string[]).map((choice) => choice.trim());
+  if (new Set(choices).size !== choices.length) throw new Error('Planning CLI returned duplicate question choices');
+  return choices.map((label, index) => ({ label, value: `choice-${index}` }));
+}
+
+function planningErrorDetails(agent: AgentTarget, stdout: string, stderr: string): string {
+  const messages: string[] = [];
+  if (agent === 'codex') {
+    for (const line of stdout.split(/\r?\n/)) {
+      try {
+        const event = JSON.parse(line);
+        if (!event || typeof event !== 'object') continue;
+        const message = event.type === 'error' ? event.message
+          : event.type === 'turn.failed' ? event.error?.message
+            : event.type === 'item.completed' && event.item?.type === 'error' ? event.item.message : undefined;
+        if (typeof message === 'string') messages.push(message);
+      } catch { /* Ignore non-JSON diagnostic lines. */ }
+    }
+  }
+  const details = [...new Set([...messages, stderr].flatMap((message) => message.split(/\r?\n/)).map((message) => message.trim()).filter(Boolean))].join('\n');
+  return details.slice(-2000) || 'CLI returned no error details';
+}
 const REQUIRED = ['context-search-first', 'review', 'architecture', 'quality'];
 const EXCLUDED = ['**/.git/**', '**/node_modules/**', '**/dist/**', '**/build/**', '**/.next/**', '**/.nuxt/**', '**/.venv/**', '**/.env*', '**/.npmrc', '**/.pypirc', '**/.aws/**', '**/.ssh/**', '**/*secret*', '**/*credential*', '**/*.pem', '**/*.key', '**/id_rsa*', '**/.rods/**'];
 
@@ -55,8 +115,9 @@ export async function createPlanningSnapshot(root: string): Promise<{ directory:
   } catch (cause) { await fs.rm(directory, { recursive: true, force: true }); throw cause; }
 }
 
-export async function runPlanningAgent(input: { agent: AgentTarget; model: string; cwd: string; prompt: string; binary?: string; timeoutMs?: number }): Promise<string> {
+export async function runPlanningAgent(input: { agent: AgentTarget; model: string; cwd: string; prompt: string; binary?: string; timeoutMs?: number; signal?: AbortSignal }): Promise<string> {
   if (!input.model.trim()) throw new Error('Planning model is required');
+  input.signal?.throwIfAborted();
   const binary = input.binary ?? input.agent;
   const args = input.agent === 'codex'
     ? ['exec', '--model', input.model, '--json', '--ephemeral', '--sandbox', 'read-only', '--skip-git-repo-check', '-']
@@ -68,12 +129,15 @@ export async function runPlanningAgent(input: { agent: AgentTarget; model: strin
     let stdout = '', stderr = '', settled = false;
     const finish = (cause?: Error, code?: number | null) => {
       if (settled) return; settled = true; clearTimeout(timer);
+      input.signal?.removeEventListener('abort', abort);
       if (cause) return reject(cause);
-      const output = extractOutput(input.agent, stdout).output;
-      if (code !== 0) return reject(new Error(`Planning CLI exited ${code}: ${stderr.slice(-1000)}`));
-      resolve(output);
+      if (code !== 0) return reject(new Error(`Planning CLI exited ${code}: ${planningErrorDetails(input.agent, stdout, stderr)}`));
+      resolve(extractOutput(input.agent, stdout).output);
     };
-    const timer = setTimeout(() => { child.kill('SIGTERM'); finish(new Error('Planning CLI timed out')); }, input.timeoutMs ?? 180_000);
+    const timeoutMs = input.timeoutMs ?? 600_000;
+    const timer = setTimeout(() => { child.kill('SIGTERM'); finish(new Error(`Planning CLI timed out after ${timeoutMs} ms`)); }, timeoutMs);
+    const abort = () => { child.kill('SIGTERM'); finish(new DOMException('Planning cancelled', 'AbortError')); };
+    input.signal?.addEventListener('abort', abort, { once: true });
     child.stdout.on('data', (chunk: Buffer) => { stdout += chunk.toString(); if (stdout.length > 1_000_000) { child.kill('SIGTERM'); finish(new Error('Planning CLI output exceeded 1 MB')); } });
     child.stderr.on('data', (chunk: Buffer) => { stderr = (stderr + chunk.toString()).slice(-4000); });
     child.stdin.on('error', (cause: NodeJS.ErrnoException) => { if (cause.code !== 'EPIPE') finish(cause); });
@@ -157,48 +221,60 @@ export async function applySkillProposal(root: string, proposal: SkillProposal, 
   return results;
 }
 
-export async function runInitWizard(root: string, io: WizardIO, options: { force?: boolean; env?: NodeJS.ProcessEnv; availableAgents?: AgentTarget[]; planningAgent?: typeof runPlanningAgent } = {}): Promise<{ status: 'applied' | 'cancelled' | 'unavailable'; files: IFileWriteResult[] }> {
-  const available = options.availableAgents ?? await installedAgents(options.env);
-  const planner = options.planningAgent ?? runPlanningAgent;
-  if (!available.length) return { status: 'unavailable', files: [] };
-  io.write(`CLIs disponíveis: ${available.join(', ')}`);
-  const config = await loadGovernanceConfig(root);
-  const suggested = available.includes(config.defaultTarget) ? config.defaultTarget : available[0];
-  const selected = (await io.ask(`Agente para planejar skills [${suggested}]: `)).trim() || suggested;
-  if (!available.includes(selected as AgentTarget)) throw new Error(`Agent CLI not available: ${selected}`);
-  const execution = config.targets[selected as AgentTarget].execution;
-  const defaultModel = execution?.models.medium || execution?.models.high || '';
-  const model = (await io.ask(`Modelo para esta geração${defaultModel ? ` [${defaultModel}]` : ''}: `)).trim() || defaultModel;
-  if (!model) return { status: 'cancelled', files: [] };
-  const snapshot = await createPlanningSnapshot(root);
+export async function runInitWizard(root: string, io: WizardIO, options: { force?: boolean; env?: NodeJS.ProcessEnv; availableAgents?: AgentTarget[]; planningAgent?: typeof runPlanningAgent; signal?: AbortSignal } = {}): Promise<{ status: 'applied' | 'cancelled' | 'unavailable'; files: IFileWriteResult[] }> {
+  let snapshot: Awaited<ReturnType<typeof createPlanningSnapshot>> | undefined;
   try {
+    options.signal?.throwIfAborted();
+    const available = options.availableAgents ?? await installedAgents(options.env);
+    const planner = options.planningAgent ?? runPlanningAgent;
+    if (!available.length) return { status: 'unavailable', files: [] };
+    io.write(`CLIs disponíveis: ${available.join(', ')}`);
+    const config = await loadGovernanceConfig(root);
+    const suggested = available.includes(config.defaultTarget) ? config.defaultTarget : available[0];
+    const selected = await select(io, 'Agente para planejar skills', available.map((agent) => ({ label: agent, value: agent })), suggested) as AgentTarget;
+    const execution = config.targets[selected].execution;
+    const models = [...new Set([execution?.models.medium, execution?.models.high, execution?.models.simple, ...MODEL_SUGGESTIONS[selected]]
+      .filter((model): model is string => typeof model === 'string' && !!model.trim()).map((model) => model.trim()))];
+    const modelChoice = await select(io, 'Modelo para esta geração', [
+      ...models.map((model) => ({ label: model, value: model })), { label: 'Outro modelo', value: '__custom-model' }
+    ], models[0]);
+    const model = modelChoice === '__custom-model' ? await requiredAnswer(io, 'Identificador do modelo: ') : modelChoice;
+    snapshot = await createPlanningSnapshot(root);
     io.write(`Arquivos analisáveis: ${snapshot.files.length}. Arquivos omitidos por tamanho, formato ou conteúdo sensível: ${snapshot.omitted}. Arquivos ignorados e credenciais também foram excluídos.`);
     const history: Array<{ question: string; answer: string }> = [];
     let plan = '';
     for (let turn = 0; turn < 6; turn++) {
-      const prompt = `Você está planejando skills RODS para um projeto. Examine os arquivos desta cópia de leitura. Faça apenas perguntas que mudem as skills. Responda SOMENTE JSON com {"findings":"resumo breve","question":"uma pergunta ou null","plan":"plano completo ou null"}. Gere o plano quando houver informações suficientes ou após 3 respostas. Skills essenciais: ${REQUIRED.join(', ')}. Histórico: ${JSON.stringify(history)}.`;
-      const result = parseJson(await planner({ agent: selected as AgentTarget, model, binary: execution?.binary, cwd: snapshot.directory, prompt }));
+      const prompt = `Você está planejando skills RODS para um projeto. Examine os arquivos desta cópia de leitura. Faça apenas perguntas que mudem as skills. Responda SOMENTE JSON com {"findings":"resumo breve","question":"uma pergunta ou null","choices":["alternativa 1","alternativa 2"],"plan":"plano completo ou null"}. Quando houver pergunta, forneça de 2 a 4 alternativas específicas, distintas e não vazias em choices. Não inclua "Outra resposta", pois o wizard adiciona essa opção. Gere o plano quando houver informações suficientes ou após 3 respostas. Skills essenciais: ${REQUIRED.join(', ')}. Histórico: ${JSON.stringify(history)}.`;
+      const result = parseJson(await planner({ agent: selected, model, binary: execution?.binary, cwd: snapshot.directory, prompt, signal: options.signal }));
       if (typeof result.findings === 'string') io.write(result.findings);
       if (typeof result.plan === 'string' && result.plan.trim()) { plan = result.plan; break; }
       if (typeof result.question !== 'string' || !result.question.trim()) throw new Error('Planning CLI did not provide a question or plan');
-      const answer = await io.ask(`${result.question}\n> `);
+      const choices = questionChoices(result.choices);
+      const choice = await select(io, result.question, [...choices, { label: 'Outra resposta', value: '__other-answer' }]);
+      const answer = choice === '__other-answer' ? await requiredAnswer(io, 'Sua resposta: ')
+        : result.choices === undefined ? choice : choices.find((option) => option.value === choice)!.label;
       history.push({ question: result.question, answer });
     }
     if (!plan) throw new Error('Planning CLI did not complete a plan');
     for (let revision = 0; revision < 3; revision++) {
       io.write(`\nPlano proposto:\n${plan}`);
-      const answer = (await io.ask('Aceitar plano, revisar ou cancelar? [a/r/c]: ')).trim().toLowerCase();
-      if (answer === 'c') return { status: 'cancelled', files: [] };
-      if (answer === 'a') break;
-      if (answer !== 'r') { revision--; continue; }
-      const change = await io.ask('O que deve mudar? ');
-      const result = parseJson(await planner({ agent: selected as AgentTarget, model, binary: execution?.binary, cwd: snapshot.directory, prompt: `Revise este plano de skills conforme o usuário. Responda SOMENTE JSON {"plan":"plano revisado"}. Plano: ${plan}\nPedido: ${change}` }));
+      const answer = await select(io, 'O que deseja fazer com o plano?', [
+        { label: 'Aceitar', value: 'accept' }, { label: 'Revisar', value: 'revise' }, { label: 'Cancelar', value: 'cancel' }
+      ]);
+      if (answer === 'cancel') return { status: 'cancelled', files: [] };
+      if (answer === 'accept') break;
+      const revisions = ['Mais foco em testes', 'Mais foco em arquitetura', 'Mais foco em qualidade', 'Menos skills adicionais'];
+      const revisionChoice = await select(io, 'O que deve mudar?', [
+        ...revisions.map((label) => ({ label, value: label })), { label: 'Outra alteração', value: '__other-change' }
+      ]);
+      const change = revisionChoice === '__other-change' ? await requiredAnswer(io, 'Descreva a alteração: ') : revisionChoice;
+      const result = parseJson(await planner({ agent: selected, model, binary: execution?.binary, cwd: snapshot.directory, signal: options.signal, prompt: `Revise este plano de skills conforme o usuário. Responda SOMENTE JSON {"plan":"plano revisado"}. Plano: ${plan}\nPedido: ${change}` }));
       if (typeof result.plan !== 'string' || !result.plan.trim()) throw new Error('Invalid revised plan');
       plan = result.plan;
       if (revision === 2) return { status: 'cancelled', files: [] };
     }
     const prompt = `Examine este projeto e gere skills RODS conforme o plano aprovado. Responda SOMENTE JSON {"plan":"...","skills":[{"name":"...","description":"...","content":"---\\nname: ...\\ndescription: ...\\n---\\n\\n..."}]}. Inclua exatamente as essenciais ${REQUIRED.join(', ')} e somente skills adicionais relevantes. Cada skill deve ter instruções concretas, comandos reais e referências que existam. Não inclua segredos. Plano: ${plan}`;
-    const result = parseJson(await planner({ agent: selected as AgentTarget, model, binary: execution?.binary, cwd: snapshot.directory, prompt }));
+    const result = parseJson(await planner({ agent: selected, model, binary: execution?.binary, cwd: snapshot.directory, prompt, signal: options.signal }));
     const proposal = validateSkillProposal({ ...result, plan });
     io.write(`\nPrévia de ${proposal.skills.length} skills:`);
     for (const skill of proposal.skills) {
@@ -206,11 +282,17 @@ export async function runInitWizard(root: string, io: WizardIO, options: { force
       const previous = await pathExists(target) ? await fs.readFile(target, 'utf8') : '';
       io.write(`\n--- ${target}${previous ? '' : ' (novo)'}\n${previous ? previous.split('\n').map((line) => `-${line}`).join('\n') : ''}\n+++ proposta\n${skill.content.split('\n').map((line) => `+${line}`).join('\n')}`);
     }
-    const answer = (await io.ask('Aplicar esta proposta e inicializar o RODS? [s/N]: ')).trim().toLowerCase();
-    if (answer !== 's' && answer !== 'sim') return { status: 'cancelled', files: [] };
+    const answer = await select(io, 'Aplicar esta proposta e inicializar o RODS?', [
+      { label: 'Não aplicar', value: 'cancel' }, { label: 'Aplicar e inicializar', value: 'apply' }
+    ], 'cancel');
+    if (answer !== 'apply') return { status: 'cancelled', files: [] };
+    options.signal?.throwIfAborted();
     const files = await initProject(root, { force: options.force, skillNames: proposal.skills.map((skill) => skill.name) });
     files.push(...await applySkillProposal(root, proposal, options.force));
     await syncAdapters(root, 'codex', { force: options.force });
     return { status: 'applied', files };
-  } finally { await snapshot.cleanup(); }
+  } catch (cause) {
+    if (cause instanceof Error && ['ExitPromptError', 'AbortPromptError', 'AbortError'].includes(cause.name)) return { status: 'cancelled', files: [] };
+    throw cause;
+  } finally { await snapshot?.cleanup(); }
 }

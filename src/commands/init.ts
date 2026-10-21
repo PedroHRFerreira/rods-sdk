@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createInterface } from 'node:readline/promises';
+import { input, select } from '@inquirer/prompts';
 import type { Command } from 'commander';
 import { doctorAdapters, syncAdapters } from '../services/adapters.js';
 import { initProject, pathExists } from '../services/scaffold.js';
@@ -16,10 +16,19 @@ export function registerInitCommand(program: Command): void {
     .action(async (targetPath: string, options: { force?: boolean; plan?: boolean }) => {
       const root = path.resolve(targetPath);
       if (options.plan !== false && process.stdin.isTTY && process.stdout.isTTY) {
-        const terminal = createInterface({ input: process.stdin, output: process.stdout });
+        const controller = new AbortController();
+        const cancel = () => controller.abort();
+        process.once('SIGINT', cancel);
         let planned;
-        try { planned = await runInitWizard(root, { ask: (question) => terminal.question(question), write: (message) => console.log(message) }, { force: options.force }); }
-        finally { terminal.close(); }
+        try {
+          planned = await runInitWizard(root, {
+            ask: (question) => input({ message: question }, { signal: controller.signal }),
+            select: (question, choices, defaultValue) => select({
+              message: question, choices: choices.map(({ label, value }) => ({ name: label, value })), default: defaultValue
+            }, { signal: controller.signal }),
+            write: (message) => console.log(message)
+          }, { force: options.force, signal: controller.signal });
+        } finally { process.removeListener('SIGINT', cancel); }
         if (planned.status === 'cancelled') { console.log('init=status=cancelled'); return; }
         if (planned.status === 'applied') {
           for (const file of planned.files) console.log(`file=${file.path} status=${file.status}`);
