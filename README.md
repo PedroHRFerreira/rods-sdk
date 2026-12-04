@@ -621,6 +621,46 @@ rods qa prune --stale --older-than 30
 
 `prune` nunca remove somente por idade: `--stale` é obrigatório. A remoção libera páginas para reuso pelo SQLite, mas não reduz necessariamente o arquivo sem `VACUUM`. Em `qa stats`, `hits` e `tokensSaved` incluem apenas entradas atualmente frescas; hits e tokens stale aparecem separadamente como excluídos, e números de tokens só usam contagens conhecidas.
 
+## RODS Flow Desktop
+
+Em uma instalação do SDK com suporte ao desktop, use `rods desktop` de qualquer
+diretório. No checkout deste repositório, use Node.js 22.12 ou superior e
+execute `npm ci` e `npm run desktop`.
+A janela alterna tela cheia pelo botão no cabeçalho ou por **F11**. Use
+`rods desktop --fullscreen` para abrir diretamente em tela cheia.
+
+- **Projetos** aceita pastas com ou sem Git, cria as skills e regras iniciais e
+  mostra os arquivos indexados no Context Engine. Cada projeto guarda o próprio
+  quadro e os chats que organizam tarefas e resultados. Troque de projeto pela
+  lateral ou pelo seletor no cabeçalho. Filas de projetos distintos podem
+  executar em paralelo, com um cartão ativo por projeto. A lateral mostra quais
+  projetos estão em execução, pausados ou bloqueados.
+- **Skills e contexto** mostra skills encontradas nas pastas do projeto e
+  nas bibliotecas pessoais de ferramentas compatíveis. Use **Gerar regras e
+  skills faltantes** para preparar um projeto com o scaffold do SDK e
+  **Atualizar índice** para executar a indexação local. As skills e regras
+  existentes permanecem em suas pastas.
+- **Abas** abre referências HTTPS e servidores locais na mesma janela, com
+  sessão separada por projeto. Use **Abrir no navegador** se um serviço exigir
+  autenticação fora do desktop.
+- **Agentes** habilita a execução local pelas CLIs autenticadas. Configure o
+  modelo do provedor e use um cartão de implementação ou revisão para escolhê-lo.
+  O cartão de validação usa `workflow.testCommand` da configuração do projeto.
+- **Quadro** permite adicionar cartões, escolher o começo e ligar uma saída ao
+  próximo cartão por clique ou arraste. Cada saída tem um destino. Os fluxos
+  incompletos ficam como rascunho. A execução é sequencial e requer uma revisão
+  aprovada antes de aplicar. A saída **Reprovado** volta a uma implementação
+  dentro do limite de correções do fluxo. Anexe skills, contexto e lembretes
+  a um cartão de agente. O quadro destaca as conexões realmente percorridas.
+- **Fila** permite cadastrar e reordenar as tarefas do chat. A próxima começa
+  após a aplicação aprovada. **Pausar** e fechar a janela aguardam o próximo ponto
+  de salvamento. Reabra e clique em **Retomar** para continuar.
+
+O editor executa cada tarefa em uma cópia local isolada e confere o patch
+aprovado antes de aplicá-lo à pasta original. O scaffold preserva regras
+existentes. Dados do Context Engine, chats, checkpoints e patches ficam
+armazenados localmente. Em **Aparência**, personalize as cores com prévia ao vivo.
+
 ## Fluxo Multiagente
 
 `rods flow run` cria uma branch e worktree em `/tmp`, executa desenvolvimento e revisão em subprocessos e limita o loop por `workflow.maxIterations`. Antes de criar o worktree, o SDK valida `binary`, modelo do tier, `args` e `timeoutMs` para developer e reviewer. A mesma validação é repetida antes das chamadas, inclusive se o tier mudar após a implementação.

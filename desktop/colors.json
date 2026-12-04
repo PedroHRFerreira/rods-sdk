@@ -1,0 +1,21 @@
+{
+  "surface": ["Superfícies", "#ffffff", "#212027"],
+  "sidebar": ["Barra de projetos", "#f3f2f7", "#1a1920"],
+  "canvas": ["Fundo do quadro", "#f8f7fb", "#17161e"],
+  "grid": ["Pontos da grade", "#c6c2d1", "#373345"],
+  "text": ["Texto principal", "#252036", "#f3effb"],
+  "muted": ["Texto secundário", "#635c74", "#b5adc8"],
+  "border": ["Divisórias e bordas", "#dedbe6", "#3d384b"],
+  "accent": ["Ações e foco", "#5b3cc4", "#b6a0ff"],
+  "on-accent": ["Texto sobre ações", "#ffffff", "#211439"],
+  "forward": ["Conexões de avanço", "#8273af", "#a69bc2"],
+  "return": ["Conexões de correção", "#a65122", "#efa072"],
+  "success": ["Concluído", "#197252", "#77d9ae"],
+  "warning": ["Pausado", "#8d541d", "#f2bd79"],
+  "danger": ["Erros e bloqueios", "#aa3151", "#ff96ad"],
+  "shadow": ["Sombras e sobreposição", "#302344", "#09070d"],
+  "develop": ["Cartão de implementação", "#6241c4", "#b4a0ff"],
+  "test": ["Cartão de validação", "#0e756e", "#72d7ca"],
+  "review": ["Cartão de revisão", "#a64f23", "#f0a277"],
+  "apply": ["Cartão de aplicação", "#315b9e", "#8db4ff"]
+}

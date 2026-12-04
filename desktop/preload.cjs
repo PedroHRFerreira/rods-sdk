@@ -1,0 +1,31 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('flow', {
+  state: () => ipcRenderer.invoke('flow:state'),
+  project: () => ipcRenderer.invoke('flow:project'),
+  selectProject: (root) => ipcRenderer.invoke('flow:select-project', root),
+  projectSettings: (root, patch) => ipcRenderer.invoke('flow:project-settings', root, patch),
+  theme: (preset, overrides) => ipcRenderer.invoke('flow:theme', preset, overrides),
+  saveGraph: (root, graph) => ipcRenderer.invoke('flow:save-graph', root, graph),
+  configureExecution: (root, settings) => ipcRenderer.invoke('flow:configure-execution', root, settings),
+  projectTool: (root, operation) => ipcRenderer.invoke('flow:project-tool', root, operation),
+  browserAdd: (root, title, url) => ipcRenderer.invoke('flow:browser-add', root, title, url),
+  browserSelect: (root, id) => ipcRenderer.invoke('flow:browser-select', root, id),
+  browserBounds: (root, id, bounds) => ipcRenderer.invoke('flow:browser-bounds', root, id, bounds),
+  browserHide: (root) => ipcRenderer.invoke('flow:browser-hide', root),
+  browserClose: (root, id) => ipcRenderer.invoke('flow:browser-close', root, id),
+  browserCommand: (root, command) => ipcRenderer.invoke('flow:browser-command', root, command),
+  projectOverview: (root) => ipcRenderer.invoke('flow:project-overview', root),
+  newChat: (root, name) => ipcRenderer.invoke('flow:new-chat', root, name),
+  selectChat: (root, id) => ipcRenderer.invoke('flow:select-chat', root, id),
+  renameChat: (root, id, name) => ipcRenderer.invoke('flow:rename-chat', root, id, name),
+  fullscreen: () => ipcRenderer.invoke('flow:fullscreen'),
+  editTask: (root, id, text) => ipcRenderer.invoke('flow:edit-task', root, id, text),
+  reorder: (root, id, targetId) => ipcRenderer.invoke('flow:reorder', root, id, targetId),
+  resetLayout: (root) => ipcRenderer.invoke('flow:reset-layout', root),
+  add: (text) => ipcRenderer.invoke('flow:add', text),
+  move: (id, direction) => ipcRenderer.invoke('flow:move', id, direction),
+  start: () => ipcRenderer.invoke('flow:start'),
+  pause: () => ipcRenderer.invoke('flow:pause'),
+  onUpdate: (callback) => ipcRenderer.on('flow:update', (_event, state) => callback(state))
+});

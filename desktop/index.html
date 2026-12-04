@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <title>RODS Flow</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="project-panel.css">
+  <link rel="stylesheet" href="browser-panel.css">
+  <script src="renderer.js" defer></script>
+  <script src="project-panel.js" defer></script>
+  <script src="browser-panel.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true"><defs>
+    <symbol id="i-browser" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01m3 0h.01"/></symbol>
+    <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2.5-1.7 1.5-2.9s-.4-2.1 1-2.1H17a4 4 0 0 0 4-4c0-5-4-9-9-9Z"/><path d="M7 11h.01M10 7h.01M15 7h.01M17 11h.01"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4-.7L20 7l-4-4L4 15.5z"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v6a6 6 0 0 1-6 6h-2a5 5 0 0 1-4-2l-4-5a1.6 1.6 0 0 1 2-2.4L8 13z"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="5" width="5" height="5" rx="1"/><rect x="16" y="5" width="5" height="5" rx="1"/><rect x="16" y="15" width="5" height="5" rx="1"/><path d="M8 7.5h8m2.5 2.5v5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-review" viewBox="0 0 24 24"><path d="M20 5H4v12h5l3 3 3-3h5zM8 9h8m-8 4h5"/></symbol>
+    <symbol id="i-apply" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M5 15v5h14v-5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h11m4 0h1M11 4v4m-4 2v4m8 2v4"/></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></symbol>
+  </defs></svg>
+
+  <header class="topbar">
+    <button id="toggle-projects" class="icon-button ghost" aria-label="Projetos" aria-controls="projects" aria-expanded="true" title="Projetos"><svg><use href="#i-sidebar"/></svg></button>
+    <strong class="brand"><span class="brand-mark" aria-hidden="true"><svg><use href="#i-layout"/></svg></span> RODS Flow</strong>
+    <div class="project-context">
+      <h1 id="project-title">Quadro de execução</h1>
+      <select id="quick-project" aria-label="Trocar projeto" hidden></select>
+      <span id="project-path"></span>
+    </div>
+    <div class="top-actions">
+      <button id="project-options" class="icon-button ghost" aria-label="Configurar projeto" title="Configurar projeto" disabled><svg><use href="#i-edit"/></svg></button>
+      <button id="theme" class="icon-button ghost" aria-label="Aparência" title="Aparência"><svg><use href="#i-palette"/></svg></button>
+      <button id="fullscreen" class="icon-button ghost" aria-label="Tela cheia" aria-pressed="false" title="Tela cheia (F11)"><svg><use href="#i-fullscreen"/></svg></button>
+      <button id="browser-toggle" class="tool-button" aria-label="Abas" aria-controls="browser-workspace" aria-expanded="false" title="Abas do projeto" disabled><svg aria-hidden="true"><use href="#i-browser"/></svg><span>Abas</span></button>
+      <button id="toggle-queue" class="tool-button" aria-controls="drawer" aria-expanded="false"><svg><use href="#i-list"/></svg><span>Fila</span><output id="queue-count" hidden></output></button>
+      <button id="run" class="primary" disabled>Iniciar fila</button>
+    </div>
+  </header>
+  <p id="notice" role="status" hidden></p>
+
+  <main class="app-shell" data-projects="open">
+    <aside id="projects" aria-label="Projetos cadastrados">
+      <div class="side-header"><h2>Projetos</h2><button id="project" class="icon-button" aria-label="Abrir pasta de projeto" title="Abrir pasta de projeto"><svg><use href="#i-plus"/></svg></button></div>
+      <input id="search" type="search" aria-label="Buscar projetos" placeholder="Buscar projetos">
+      <nav id="project-list" aria-label="Projetos ativos"></nav>
+      <p id="projects-empty" class="muted" hidden>Abra uma pasta para começar.</p>
+      <details id="archive" hidden><summary>Arquivados <span id="archive-count"></span></summary><div id="archive-list"></div></details>
+      <div id="project-extras"></div>
+    </aside>
+
+    <section id="workspace" aria-label="Quadro de execução">
+      <div id="viewport" aria-label="Canvas. Arraste o fundo para mover o quadro.">
+        <div id="canvas">
+          <svg id="connections" aria-hidden="true"><defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z"/></marker>
+            <marker id="return" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z"/></marker>
+          </defs></svg>
+        </div>
+      </div>
+      <div class="board-head">
+        <div class="board-title"><svg><use href="#i-layout"/></svg><h2>Fluxo de entrega</h2></div>
+        <span id="execution" class="status" role="status">Fluxo pronto</span>
+      </div>
+      <nav class="board-tools" aria-label="Ferramentas do quadro">
+        <button id="add-node" class="icon-button ghost" aria-label="Adicionar cartão" title="Adicionar cartão" disabled><svg><use href="#i-plus"/></svg></button>
+        <button id="pan" class="icon-button ghost" aria-pressed="false" aria-label="Modo de navegação" title="Modo de navegação"><svg><use href="#i-hand"/></svg></button>
+        <button id="fit" class="icon-button ghost" aria-label="Enquadrar fluxo" title="Enquadrar fluxo"><svg><use href="#i-fit"/></svg></button>
+        <button id="reset-layout" class="icon-button ghost" aria-label="Organizar cartões" title="Organizar cartões" disabled><svg><use href="#i-layout"/></svg></button>
+        <button id="graph-settings" class="icon-button ghost" aria-label="Configurar fluxo" title="Configurar fluxo" disabled><svg><use href="#i-sliders"/></svg></button>
+      </nav>
+      <p id="graph-pending" class="graph-pending" role="status" hidden></p>
+      <div class="board-legend" aria-label="Legenda do quadro"><span><i></i>Avançar</span><span><i></i>Corrigir e repetir</span></div>
+      <div class="zoom-tools" aria-label="Zoom">
+        <button id="zoom-out" class="icon-button ghost" aria-label="Diminuir zoom"><svg><use href="#i-minus"/></svg></button>
+        <button id="zoom-level" class="ghost" aria-label="Voltar para zoom de 100%">100%</button>
+        <button id="zoom-in" class="icon-button ghost" aria-label="Aumentar zoom"><svg><use href="#i-plus"/></svg></button>
+      </div>
+      <button id="empty-project" class="primary" hidden><svg><use href="#i-folder"/></svg> Abrir pasta de projeto</button>
+    </section>
+
+    <aside id="browser-workspace" aria-label="Navegador do projeto" hidden></aside>
+
+    <aside id="drawer" aria-label="Detalhes do fluxo" hidden>
+      <div class="side-header">
+        <div id="drawer-tabs" aria-label="Seções de detalhes">
+          <button id="tab-queue" class="ghost" aria-pressed="true">Fila</button>
+          <button id="tab-stage" class="ghost" aria-pressed="false">Etapa</button>
+        </div>
+        <button id="close-drawer" class="icon-button ghost" aria-label="Fechar painel"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="drawer-body" id="queue-panel">
+        <h3 id="queue-chat" hidden></h3>
+        <form id="add">
+          <label for="task" id="task-label">Nova tarefa</label>
+          <textarea id="task" rows="3" maxlength="10000" required placeholder="Descreva a implementação"></textarea>
+          <div class="form-actions"><button type="submit" id="add-button" class="primary">Adicionar à fila</button><button type="button" class="ghost" id="cancel-edit" hidden>Cancelar</button></div>
+        </form>
+        <ol id="tasks" aria-label="Tarefas"></ol>
+        <p id="empty" class="muted">A fila está vazia.</p>
+        <section id="task-history">
+          <h3>Histórico da tarefa</h3>
+          <p id="detail" class="muted">Selecione uma tarefa para ver as tentativas.</p>
+          <div id="history"></div>
+        </section>
+      </div>
+      <div class="drawer-body" id="stage-panel" hidden>
+        <h3 id="stage-heading"></h3>
+        <p id="stage-description" class="muted"></p>
+        <p id="graph-locked" class="muted" hidden>O quadro fica bloqueado enquanto uma tarefa pode ser retomada.</p>
+        <form id="stage-form">
+          <fieldset id="stage-fields" class="stage-fields">
+            <label for="stage-title">Nome no quadro</label><input id="stage-title" maxlength="80" required>
+            <label for="stage-caption">Descrição no cartão</label><input id="stage-caption" maxlength="240">
+            <div id="stage-agent-row" class="stage-fields">
+              <label for="stage-agent">Agente</label>
+              <select id="stage-agent">
+                <option value="">Padrão do projeto</option>
+                <option value="codex">Codex</option>
+                <option value="claude">Claude</option>
+                <option value="gemini">Gemini</option>
+              </select>
+              <label for="stage-instructions">Instruções para o agente</label>
+              <textarea id="stage-instructions" rows="3" maxlength="8000"></textarea>
+            </div>
+            <div class="color-row"><label for="stage-color">Cor do cartão</label><input id="stage-color" type="color"></div>
+            <div class="form-actions"><button class="primary">Salvar cartão</button><button class="ghost" type="button" id="reset-stage">Restaurar</button></div>
+          </fieldset>
+        </form>
+        <section id="stage-materials" class="stage-materials" aria-labelledby="stage-materials-title" hidden>
+          <div class="material-heading">
+            <h3 id="stage-materials-title">Materiais do cartão</h3>
+            <button type="button" id="add-material">Adicionar</button>
+          </div>
+          <p id="materials-empty" class="muted">Anexe contexto, lembretes ou skills para este agente.</p>
+          <ul id="material-list" class="material-list"></ul>
+        </section>
+        <section id="stage-outputs" class="stage-outputs" aria-label="Conexões do cartão"></section>
+        <div class="form-actions stage-actions">
+          <button type="button" id="set-start">Usar como início</button>
+          <button class="ghost" type="button" id="delete-stage">Remover cartão</button>
+        </div>
+        <section id="stage-activity"><h3>Atividade da etapa</h3><div id="stage-history"></div></section>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="node-dialog" aria-labelledby="node-dialog-title">
+    <form id="node-form">
+      <div class="dialog-heading"><h2 id="node-dialog-title">Adicionar cartão</h2><button id="cancel-node" type="button" class="icon-button ghost" aria-label="Fechar"><svg><use href="#i-close"/></svg></button></div>
+      <label for="node-kind">Tipo de cartão</label>
+      <select id="node-kind">
+        <option value="develop">Implementação com agente</option>
+        <option value="test">Validação</option>
+        <option value="review">Revisão com agente</option>
+        <option value="apply">Aplicação</option>
+      </select>
+      <label for="node-title">Nome do cartão</label><input id="node-title" maxlength="80" required>
+      <div id="node-agent-row" class="stage-fields">
+        <label for="node-agent">Agente</label>
+        <select id="node-agent">
+          <option value="">Padrão do projeto</option>
+          <option value="codex">Codex</option>
+          <option value="claude">Claude</option>
+          <option value="gemini">Gemini</option>
+        </select>
+      </div>
+      <div class="dialog-actions"><button class="primary">Adicionar ao quadro</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="material-dialog" aria-labelledby="material-dialog-title">
+    <form id="material-form">
+      <div class="dialog-heading"><h2 id="material-dialog-title">Adicionar material</h2><button id="cancel-material" type="button" class="icon-button ghost" aria-label="Fechar"><svg><use href="#i-close"/></svg></button></div>
+      <label for="material-kind">Tipo de material</label>
+      <select id="material-kind">
+        <option value="context">Contexto</option>
+        <option value="reminder">Lembrete</option>
+        <option value="skill">Skill da biblioteca</option>
+      </select>
+      <label for="material-title">Nome do material</label>
+      <input id="material-title" maxlength="120" required>
+      <div id="material-text-fields" class="stage-fields">
+        <label id="material-text-label" for="material-text">Texto de contexto</label>
+        <textarea id="material-text" maxlength="8000" rows="6" required></textarea>
+      </div>
+      <div id="material-skill-fields" class="stage-fields" hidden>
+        <label for="material-skill">Skill</label>
+        <select id="material-skill" required disabled></select>
+        <p class="muted">As skills pessoais só são enviadas quando anexadas.</p>
+      </div>
+      <p id="material-error" class="material-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button id="save-material" class="primary">Salvar material</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="graph-dialog" aria-labelledby="graph-dialog-title">
+    <form id="graph-form">
+      <div class="dialog-heading"><h2 id="graph-dialog-title">Configurar fluxo</h2><button id="cancel-graph" type="button" class="icon-button ghost" aria-label="Fechar"><svg><use href="#i-close"/></svg></button></div>
+      <label for="max-corrections">Máximo de retornos para correção</label>
+      <input id="max-corrections" type="number" min="0" max="20" step="1" required>
+      <div class="dialog-actions"><button class="primary">Salvar fluxo</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="appearance" aria-labelledby="appearance-title">
+    <form id="theme-form">
+      <div class="dialog-heading"><h2 id="appearance-title">Aparência</h2><button id="cancel-theme" type="button" class="icon-button ghost" aria-label="Fechar aparência"><svg><use href="#i-close"/></svg></button></div>
+      <label for="preset">Tema base</label><select id="preset"><option value="light">Claro</option><option value="dark">Escuro</option></select>
+      <div id="color-fields"></div>
+      <div class="dialog-actions"><button id="reset-theme" type="button">Restaurar cores</button><button class="primary">Salvar tema</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="project-dialog" aria-labelledby="project-dialog-title">
+    <form id="project-form">
+      <div class="dialog-heading"><h2 id="project-dialog-title">Configurar projeto</h2><button id="cancel-project" type="button" class="icon-button ghost" aria-label="Fechar configurações"><svg><use href="#i-close"/></svg></button></div>
+      <label for="project-name">Nome</label><input id="project-name" required maxlength="80">
+      <label for="project-description">Descrição</label><textarea id="project-description" rows="3" maxlength="400"></textarea>
+      <label class="checkbox"><input id="pin-project" type="checkbox"> Fixar na lateral</label>
+      <p id="project-repo" class="muted"></p>
+      <div class="dialog-actions"><button id="archive-project" type="button">Arquivar projeto</button><button class="primary">Salvar projeto</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

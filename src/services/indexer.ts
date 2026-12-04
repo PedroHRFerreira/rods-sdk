@@ -16,6 +16,9 @@ export interface IIngestOptions {
   type?: TContextKind;
   scope?: string;
   projectRoot?: string;
+  include?: (file: string) => boolean;
+  acceptContent?: (file: string, content: string) => boolean;
+  maxBytes?: number;
 }
 
 export class IndexerService {
@@ -34,7 +37,7 @@ export class IndexerService {
     const summary = createSummary();
 
     for (const filePath of files) {
-      if (ignoreFilter.shouldIgnore(filePath)) {
+      if (ignoreFilter.shouldIgnore(filePath) || options.include && !options.include(filePath)) {
         summary.ignored += 1;
         continue;
       }
@@ -76,6 +79,9 @@ export class IndexerService {
   }
 
   private async ingestFile(filePath: string, options: IIngestOptions): Promise<{ skipped: boolean; chunks: number }> {
+    if (options.maxBytes !== undefined && (await fs.stat(filePath)).size > options.maxBytes) {
+      return { skipped: true, chunks: 0 };
+    }
     const buffer = await fs.readFile(filePath);
 
     if (isProbablyBinary(buffer)) {
@@ -92,6 +98,9 @@ export class IndexerService {
     }
 
     const content = buffer.toString('utf8');
+    if (options.acceptContent && !options.acceptContent(filePath, content)) {
+      return { skipped: true, chunks: 0 };
+    }
     const project = this.db.findProjectForPath(filePath);
     const language = detectLanguage(filePath);
     const chunks: IChunkInput[] = chunkContent(content, this.config.chunkSize, language).map((chunk) => ({

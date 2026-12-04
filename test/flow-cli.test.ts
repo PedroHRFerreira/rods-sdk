@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { spawn, execFileSync } from 'node:child_process';
+import { fork, spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import type { FlowCheckpoint } from '../src/commands/desktop-legacy-flow.js';
 import { renderPonytailBlock } from '../src/services/ponytail.js';
 import { PONYTAIL_FULL, PONYTAIL_REVIEW } from '../src/services/ponytail-content.js';
 
@@ -240,4 +241,66 @@ test('a passing test command that changes the reviewed state cannot promote its 
   assert.equal(calls.length, 1); assert.equal(calls[0].review, false);
   assert.match(await fs.readFile(output.patchPath, 'utf8'), /changed by gate/);
   assert.equal(await fs.readFile(path.join(fixture.root, 'flow-change.txt'), 'utf8'), 'original\n');
+});
+
+test('desktop flow resumes from validation and carries approved changes to the next task', async () => {
+  const fixture = await flowFixture();
+  const workspace = await fs.mkdtemp(path.join(os.tmpdir(), 'rods-flow-workspace-'));
+
+  type Result = { status: string; applied: boolean; patchPath: string; usage: Array<{ phase: string }> };
+  type Message =
+    | { type: 'checkpoint'; state: FlowCheckpoint }
+    | { type: 'result'; result?: Result }
+    | { type: 'error'; message: string };
+
+  function launch(resume?: FlowCheckpoint, priorPatches: Array<{ path: string; head: string }> = [], pauseAt?: string) {
+    return new Promise<{ checkpoints: FlowCheckpoint[]; output?: Result }>((resolve, reject) => {
+      const child = fork(path.join(packageRoot, 'src/commands/flow-desktop-worker.ts'), [], {
+        execArgv: ['--import', 'tsx'],
+        env: { ...process.env, CONTEXT_ENGINE_HOME: fixture.contextHome },
+        stdio: ['ignore', 'ignore', 'ignore', 'ipc']
+      });
+      const checkpoints: FlowCheckpoint[] = [];
+      let output: Result | undefined;
+      let receivedResult = false;
+      child.on('message', (message: Message) => {
+        if (message.type === 'checkpoint') {
+          checkpoints.push(message.state);
+          child.send({ pause: message.state.phase === pauseAt });
+        } else if (message.type === 'result') {
+          output = message.result;
+          receivedResult = true;
+        } else {
+          reject(new Error(message.message));
+        }
+      });
+      child.once('error', reject);
+      child.once('close', (code) => {
+        if (code === 0 && receivedResult) resolve({ checkpoints, output });
+        else reject(new Error(`Desktop worker terminated with code ${code}`));
+      });
+      child.send({ task: 'Update the fixture', root: fixture.root, workspace, resume, priorPatches });
+    });
+  }
+
+  try {
+    const paused = await launch(undefined, [], 'test');
+    assert.deepEqual(paused.checkpoints.map(({ phase }) => phase), ['develop', 'test']);
+    assert.equal(paused.output, undefined);
+    assert.equal(await fs.readFile(path.join(fixture.root, 'flow-change.txt'), 'utf8'), 'original\n');
+
+    const checkpoint = paused.checkpoints[1];
+    const resumed = await launch(checkpoint);
+    assert.deepEqual(resumed.checkpoints.map(({ phase }) => phase), ['test', 'review', 'apply']);
+    assert.equal(resumed.output?.status, 'approved');
+    assert.equal(resumed.output.applied, true);
+    assert.deepEqual(resumed.output.usage.map(({ phase }) => phase), ['develop', 'review']);
+
+    const next = await launch(undefined, [{ path: resumed.output.patchPath, head: checkpoint.originalHead }]);
+    assert.equal(next.output?.status, 'approved');
+    assert.equal(next.output.applied, false);
+    assert.equal(await fs.readFile(path.join(fixture.root, 'flow-change.txt'), 'utf8'), 'changed by flow\n');
+  } finally {
+    await Promise.all([fixture.root, fixture.contextHome, workspace].map((directory) => fs.rm(directory, { recursive: true, force: true })));
+  }
 });

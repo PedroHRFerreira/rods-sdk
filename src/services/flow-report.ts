@@ -3,7 +3,7 @@ import type { IFlowRun, IFlowStep } from '../database/database.js';
 
 export const PricesSchema = z.object({
   currency: z.literal('USD'),
-  rates: z.record(z.record(z.object({ inputPerMillion: z.number().finite().nonnegative(), outputPerMillion: z.number().finite().nonnegative() }).strict()))
+  rates: z.record(z.string(), z.record(z.string(), z.object({ inputPerMillion: z.number().finite().nonnegative(), outputPerMillion: z.number().finite().nonnegative() }).strict()))
 }).strict();
 export type FlowPrices = z.infer<typeof PricesSchema>;
 
