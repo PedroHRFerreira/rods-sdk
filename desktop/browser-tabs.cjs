@@ -1,6 +1,7 @@
 'use strict';
 
 const { createHash } = require('node:crypto');
+const { setTimeout: delay } = require('node:timers/promises');
 
 // The top bar stays visible when Chromium hosts an untrusted page over the renderer.
 const trustedHeaderHeight = 60;
@@ -128,7 +129,8 @@ function createBrowserTabs({ window, onChange, electron = require('electron') })
     contents.setWindowOpenHandler(() => ({ action: 'deny' }));
     contents.on('will-attach-webview', (event) => event.preventDefault());
     const guard = (event) => {
-      if (!deniedNavigation(entry, event)) return;
+      if (!deniedNavigation(entry, event) &&
+          (!event.isMainFrame || !entry.agentOrigin || new URL(event.url).origin === entry.agentOrigin)) return;
       event.preventDefault();
       if (event.isMainFrame) reportError(entry, 'A aba bloqueou uma navegação fora dos endereços permitidos.');
     };
@@ -206,6 +208,55 @@ function createBrowserTabs({ window, onChange, electron = require('electron') })
     }
   }
 
+  async function readForAgent(root, tab, link, authorized) {
+    const deadline = Date.now() + 10_000;
+    while (authorized() && Date.now() < deadline &&
+        (active?.root !== root || active.id !== tab.id || !active.view.getVisible() || active.loading)) {
+      await delay(80);
+    }
+    if (!authorized()) throw new Error('O acesso à aba foi interrompido.');
+    const entry = active;
+    if (!entry || entry.root !== root || entry.id !== tab.id || !entry.view.getVisible()) {
+      throw new Error('Abra esta aba no painel Abas para acompanhá-la ao vivo.');
+    }
+    if (entry.loading || entry.error) throw new Error('A página ainda não está disponível.');
+    const origin = new URL(tab.url).origin;
+    if (new URL(entry.contents.getURL()).origin !== origin) {
+      throw new Error('A aba está fora do site autorizado.');
+    }
+    if (link !== undefined) {
+      const target = entry.agentLinks?.[link];
+      if (!target || entry.agentPage !== entry.contents.getURL()) throw new Error('Leia a aba novamente antes de seguir um link.');
+      entry.agentOrigin = origin;
+      try {
+        await entry.contents.loadURL(normalizeBrowserUrl(target));
+      } catch {
+        throw new Error('Não foi possível abrir o link dentro do site autorizado.');
+      } finally {
+        entry.agentOrigin = undefined;
+      }
+      if (active !== entry || new URL(entry.contents.getURL()).origin !== origin) {
+        throw new Error('O link saiu da aba ou do site autorizado.');
+      }
+    }
+    const pageUrl = entry.contents.getURL();
+    const page = await entry.contents.executeJavaScriptInIsolatedWorld(1001, [{ code: `(() => ({
+      url: location.href,
+      title: document.title.slice(0, 200),
+      text: document.body?.innerText.slice(0, 14000) ?? '',
+      links: Array.from(document.links)
+        .filter(link => link.origin === location.origin && link.getClientRects().length && link.innerText.trim())
+        .slice(0, 40)
+        .map(link => ({ label: link.innerText.trim().slice(0, 160), url: link.href }))
+    }))()` }]);
+    if (!authorized() || active !== entry || page.url !== pageUrl || entry.contents.getURL() !== pageUrl) {
+      throw new Error('A aba mudou durante a leitura.');
+    }
+    entry.agentPage = pageUrl;
+    entry.agentLinks = page.links.map(({ url }) => new URL(url).origin === origin ? url : undefined);
+    return { title: page.title, text: page.text, links: page.links.map(({ label }, index) => ({ index, label })) };
+  }
+
   function close(root, id) {
     const viewKey = key(root, id);
     const entry = views.get(viewKey);
@@ -248,7 +299,7 @@ function createBrowserTabs({ window, onChange, electron = require('electron') })
   window.on('resize', layout);
   window.once('closed', dispose);
   return {
-    show, hide, close, dispose, navigate,
+    show, hide, close, dispose, navigate, readForAgent,
     back: () => historyCommand('back'),
     forward: () => historyCommand('forward'),
     reload() {

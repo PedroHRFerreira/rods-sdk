@@ -6,6 +6,7 @@ const path = require('node:path');
 const { promisify } = require('node:util');
 const colors = require('./colors.json');
 const { createBrowserTabs, normalizeBrowserUrl } = require('./browser-tabs.cjs');
+const { createBrowserAgent } = require('./browser-agent.cjs');
 
 app.setName('RODS Flow');
 
@@ -135,6 +136,7 @@ async function openDesktop() {
   let closing = false;
   let browserSelection;
   let browserNavigation;
+  let browserAgentActivity;
   const browser = createBrowserTabs({
     window,
     onChange(event) {
@@ -143,6 +145,8 @@ async function openDesktop() {
       window.webContents.send('flow:update', snapshot());
     }
   });
+  const browserAgent = await createBrowserAgent();
+  window.once('closed', () => browserAgent.close());
 
   function hideBrowser() {
     browserSelection = undefined;
@@ -167,7 +171,7 @@ async function openDesktop() {
     return {
       ...project,
       tasks: session.tasks,
-      tabs: project.tabs ?? [], browserSelection, browserNavigation,
+      tabs: project.tabs ?? [], browserSelection, browserNavigation, browserAgentActivity,
       paused: session.paused,
       chats: chats.map(({ id, name, tasks }) => ({ id, name, pending: tasks.filter((task) => task.status !== 'Concluída').length })),
       chatId: session.id,
@@ -229,6 +233,33 @@ async function openDesktop() {
       stdio: ['ignore', 'ignore', 'ignore', 'ipc']
     });
     runs.set(root, { session });
+    const shared = new Set((project.tabs ?? []).filter((tab) => tab.agentAccess).map((tab) => tab.id));
+    let readingTab = false;
+    const tabsForAgent = () => state === project && !session.paused && task.status === 'Executando'
+      ? (project.tabs ?? []).filter((tab) => tab.agentAccess && shared.has(tab.id)) : [];
+    const browserGrant = !legacy && shared.size ? browserAgent.authorize({
+      tabs: () => tabsForAgent().map(({ id, title }) => ({ id, title })),
+      async read(id, link) {
+        const tab = tabsForAgent().find((candidate) => candidate.id === id);
+        if (!tab || readingTab) throw new Error('A aba não está disponível para esta execução.');
+        readingTab = true;
+        const activity = { id, root, operation: link === undefined ? 'Lendo' : 'Navegando', nonce: randomUUID() };
+        try {
+          if (browserSelection !== id) hideBrowser();
+          browserSelection = id;
+          browserAgentActivity = activity;
+          window.webContents.send('flow:update', snapshot());
+          return await browser.readForAgent(root, tab, link,
+            () => !window.isDestroyed() && tabsForAgent().includes(tab) && browserSelection === id);
+        } finally {
+          readingTab = false;
+          if (browserAgentActivity === activity && !window.isDestroyed()) {
+            browserAgentActivity = undefined;
+            window.webContents.send('flow:update', snapshot());
+          }
+        }
+      }
+    }) : undefined;
     save();
     process.on('message', (message) => {
       if (message.type === 'checkpoint') {
@@ -264,6 +295,7 @@ async function openDesktop() {
     });
     process.on('error', (error) => block(task, error.message));
     process.once('close', () => {
+      browserGrant?.close();
       runs.delete(root);
       if (task.status === 'Executando') {
         session.paused = true;
@@ -283,7 +315,7 @@ async function openDesktop() {
     const priorPatches = legacy ? session.tasks.filter((entry) =>
       entry.status === 'Concluída' && entry.result?.applied && entry.checkpoint?.originalHead
     ).map((entry) => ({ path: entry.result.patchPath, head: entry.checkpoint.originalHead })) : [];
-    process.send({ task: task.text, root, workspace, resume: task.checkpoint, graph, priorPatches });
+    process.send({ task: task.text, root, workspace, resume: task.checkpoint, graph, priorPatches, browserMcpUrl: browserGrant?.url });
   }
 
   window.on('close', (event) => {
@@ -426,6 +458,12 @@ async function openDesktop() {
     if (id === browserSelection || !state.tabs?.some((tab) => tab.id === id)) return;
     hideBrowser();
     browserSelection = id;
+    save();
+  });
+  browserAction('share', (id, allowed) => {
+    const tab = state.tabs?.find((entry) => entry.id === id);
+    if (!tab || typeof allowed !== 'boolean') return;
+    tab.agentAccess = allowed;
     save();
   });
   browserAction('bounds', (id, bounds) => {

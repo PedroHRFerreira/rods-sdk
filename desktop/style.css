@@ -43,7 +43,8 @@ button[aria-pressed=true], button[aria-current=true] { background: var(--selecti
 
 .app-shell { flex: 1; min-height: 0; display: flex; position: relative; }
 #projects, #drawer { flex: none; background: var(--surface); min-height: 0; }
-#projects { width: 226px; padding: 15px 12px; background: var(--sidebar); border-right: 1px solid var(--border); overflow: auto; }
+#projects { width: var(--projects-width, 226px); background: var(--sidebar); border-right: 1px solid var(--border); }
+.projects-content { height: 100%; padding: 15px 12px; overflow: auto; }
 [data-projects=closed] #projects { display: none; }
 .side-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 11px; }
 #projects h2 { margin-left: 4px; }
@@ -173,7 +174,20 @@ button[aria-pressed=true], button[aria-current=true] { background: var(--selecti
 .board-legend span + span i { border-top: 2px dashed var(--return); }
 #empty-project { display: flex; align-items: center; gap: 7px; position: absolute; bottom: 26%; left: 50%; transform: translateX(-50%); box-shadow: var(--elevation); }
 
-#drawer { width: 310px; border-left: 1px solid var(--border); display: flex; flex-direction: column; }
+#drawer { width: var(--drawer-width, 310px); border-left: 1px solid var(--border); display: flex; flex-direction: column; }
+#projects, #drawer, #browser-workspace { position: relative; }
+.panel-divider {
+  position: absolute; z-index: 2; inset: 0 auto 0 0; width: 8px;
+  cursor: col-resize; touch-action: none;
+}
+#projects > .panel-divider { left: auto; right: 0; }
+.panel-divider::after {
+  content: ""; position: absolute; inset: 50% 3px auto; height: 24px;
+  transform: translateY(-50%); border-radius: 2px; background: var(--border);
+}
+.panel-divider:is(:hover, :focus-visible, [data-dragging])::after { background: var(--accent); }
+.panel-divider:focus-visible { outline-offset: -2px; }
+.app-shell[data-resizing] { cursor: col-resize; user-select: none; }
 #drawer .side-header { margin: 0; padding: 10px 12px; border-bottom: 1px solid var(--border); }
 #drawer-tabs { display: flex; gap: 4px; }
 .drawer-body { overflow: auto; padding: 14px; }
@@ -239,8 +253,7 @@ input[type=color] { width: 32px; height: 28px; flex: none; padding: 2px; cursor:
   #drawer { position: absolute; inset: 0 0 0 auto; z-index: 3; box-shadow: var(--elevation); }
 }
 @media (780px < width <= 1050px) {
-  .app-shell:has(#drawer:not([hidden])) #browser-workspace:not([hidden]) { right: 310px; width: min(49vw, calc(100% - 536px)); }
-  .app-shell[data-projects=closed]:has(#drawer:not([hidden])) #browser-workspace:not([hidden]) { width: min(55vw, calc(100% - 310px)); }
+  .app-shell:has(#drawer:not([hidden])) #browser-workspace:not([hidden]) { right: var(--drawer-width, 310px); }
 }
 @media (max-width: 780px) {
   .topbar { padding-inline: 9px; gap: 7px; }
@@ -251,7 +264,7 @@ input[type=color] { width: 32px; height: 28px; flex: none; padding: 2px; cursor:
   #projects { position: absolute; inset: 0 auto 0 0; z-index: 4; box-shadow: var(--elevation); }
   .app-shell { flex-direction: column; }
   #workspace { min-height: 0; }
-  #drawer { position: relative; width: 100%; height: min(54%, 330px); border: 0; border-top: 1px solid var(--border); }
+  #drawer { position: relative; align-self: flex-end; width: var(--drawer-width, 100%); height: min(54%, 330px); border: 0; border-top: 1px solid var(--border); }
   .app-shell:has(#drawer:not([hidden])) #browser-workspace:not([hidden]) { bottom: min(54%, 330px); }
   .app-shell:has(#drawer:not([hidden])) .board-legend { display: none; }
   .board-tools { top: auto; bottom: 14px; grid-auto-flow: column; }

@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('flow', {
   projectTool: (root, operation) => ipcRenderer.invoke('flow:project-tool', root, operation),
   browserAdd: (root, title, url) => ipcRenderer.invoke('flow:browser-add', root, title, url),
   browserSelect: (root, id) => ipcRenderer.invoke('flow:browser-select', root, id),
+  browserShare: (root, id, allowed) => ipcRenderer.invoke('flow:browser-share', root, id, allowed),
   browserBounds: (root, id, bounds) => ipcRenderer.invoke('flow:browser-bounds', root, id, bounds),
   browserHide: (root) => ipcRenderer.invoke('flow:browser-hide', root),
   browserClose: (root, id) => ipcRenderer.invoke('flow:browser-close', root, id),

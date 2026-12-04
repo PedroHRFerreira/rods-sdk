@@ -11,6 +11,7 @@
   <script src="renderer.js" defer></script>
   <script src="project-panel.js" defer></script>
   <script src="browser-panel.js" defer></script>
+  <script src="panel-widths.js" defer></script>
 </head>
 <body>
   <svg class="sprite" aria-hidden="true"><defs>
@@ -55,12 +56,14 @@
 
   <main class="app-shell" data-projects="open">
     <aside id="projects" aria-label="Projetos cadastrados">
-      <div class="side-header"><h2>Projetos</h2><button id="project" class="icon-button" aria-label="Abrir pasta de projeto" title="Abrir pasta de projeto"><svg><use href="#i-plus"/></svg></button></div>
-      <input id="search" type="search" aria-label="Buscar projetos" placeholder="Buscar projetos">
-      <nav id="project-list" aria-label="Projetos ativos"></nav>
-      <p id="projects-empty" class="muted" hidden>Abra uma pasta para começar.</p>
-      <details id="archive" hidden><summary>Arquivados <span id="archive-count"></span></summary><div id="archive-list"></div></details>
-      <div id="project-extras"></div>
+      <div class="projects-content">
+        <div class="side-header"><h2>Projetos</h2><button id="project" class="icon-button" aria-label="Abrir pasta de projeto" title="Abrir pasta de projeto"><svg><use href="#i-plus"/></svg></button></div>
+        <input id="search" type="search" aria-label="Buscar projetos" placeholder="Buscar projetos">
+        <nav id="project-list" aria-label="Projetos ativos"></nav>
+        <p id="projects-empty" class="muted" hidden>Abra uma pasta para começar.</p>
+        <details id="archive" hidden><summary>Arquivados <span id="archive-count"></span></summary><div id="archive-list"></div></details>
+        <div id="project-extras"></div>
+      </div>
     </aside>
 
     <section id="workspace" aria-label="Quadro de execução">

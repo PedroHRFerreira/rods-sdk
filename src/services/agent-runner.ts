@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -115,22 +116,91 @@ export function extractOutput(agent: AgentTarget, stdout: string): { output: str
   return { output: messages.at(-1) ?? stdout.trim(), usage };
 }
 
-export async function runAgent(input: { agent: AgentTarget; config: IAgentExecutionConfig; tier: ComplexityLevel; cwd: string; prompt: string; promptSections?: PromptSection[]; review?: boolean; phase?: AgentPhase; failOnSeverity?: 'high' | 'medium' }): Promise<IAgentResult> {
+async function readGeminiSettings(file: string): Promise<Record<string, unknown>> {
+  const contents = await fs.readFile(file, 'utf8').catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== 'ENOENT') throw error;
+    return '{}';
+  });
+  // Gemini accepts comments in settings. Match quoted strings before stripping comments.
+  return JSON.parse(contents.replace(/^\uFEFF/, '').replace(
+    /"(?:\\[\s\S]|[^"\\])*"|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g,
+    (token) => token.startsWith('/') ? '' : token
+  ));
+}
+
+async function geminiRunTrust(root: string, workspace: string, temporaryDirectory: string) {
+  const source = process.env.GEMINI_CLI_TRUSTED_FOLDERS_PATH ??
+    path.join(process.env.GEMINI_CLI_HOME || os.homedir(), '.gemini', 'trustedFolders.json');
+  const rules = await readGeminiSettings(source);
+  const candidates: Array<{ folder: string; resolved: string; trusted: boolean }> = [];
+  for (const [folder, rule] of Object.entries(rules)) {
+    if (rule !== 'TRUST_FOLDER' && rule !== 'TRUST_PARENT' && rule !== 'DO_NOT_TRUST') continue;
+    const base = rule === 'TRUST_PARENT' ? path.dirname(folder) : folder;
+    const resolved = await fs.realpath(base).catch(() => path.resolve(base));
+    candidates.push({ folder, resolved, trusted: rule !== 'DO_NOT_TRUST' });
+  }
+  candidates.sort((left, right) => right.folder.length - left.folder.length);
+  const trustFor = (directory: string) => candidates.find(({ resolved }) => {
+    const relative = path.relative(resolved, directory);
+    return relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative);
+  })?.trusted;
+  if (!trustFor(root) || trustFor(workspace) !== undefined) return undefined;
+  const manifest = path.join(temporaryDirectory, 'trusted-folders.json');
+  await fs.writeFile(manifest, JSON.stringify({ ...rules, [workspace]: 'TRUST_FOLDER' }), { mode: 0o600 });
+  return manifest;
+}
+
+export async function runAgent(input: { agent: AgentTarget; config: IAgentExecutionConfig; tier: ComplexityLevel; cwd: string; prompt: string; promptSections?: PromptSection[]; review?: boolean; phase?: AgentPhase; failOnSeverity?: 'high' | 'medium'; browserMcpUrl?: string; browserProjectRoot?: string }): Promise<IAgentResult> {
   const model = validate(input.agent, input.config, input.tier, input.phase ?? (input.review ? 'review' : 'develop')); const started = Date.now();
   const schemaDir = await fs.mkdtemp(path.join(os.tmpdir(), 'rods-schema-')); const schemaPath = path.join(schemaDir, 'review.json');
   if (input.review) await fs.writeFile(schemaPath, JSON.stringify(REVIEW_JSON_SCHEMA));
   const prompt = input.agent === 'gemini' && input.review
     ? `${input.prompt}\nReturn only valid JSON matching this schema, with no markdown fences or additional text: ${JSON.stringify(REVIEW_JSON_SCHEMA)}`
     : input.prompt;
+  const browserConfig: string[] = [];
+  let env = process.env;
+  if (input.browserMcpUrl) {
+    const url = input.browserMcpUrl;
+    const tools = ['list_tabs', 'read_tab', 'follow_link'];
+    const alias = `rods_browser_${randomUUID().replaceAll('-', '')}`;
+    const configPath = path.join(schemaDir, 'browser-mcp.json');
+    try {
+      if (input.agent === 'codex') {
+        browserConfig.push('-c', `mcp_servers.rods_browser.url=${JSON.stringify(url)}`);
+      } else if (input.agent === 'claude') {
+        await fs.writeFile(configPath, JSON.stringify({ mcpServers: { [alias]: { type: 'http', url } } }), { mode: 0o600 });
+        browserConfig.push('--mcp-config', configPath, '--allowedTools', ...tools.map((tool) => `mcp__${alias}__${tool}`));
+      } else if (input.agent === 'gemini') {
+        const systemPath = process.env.GEMINI_CLI_SYSTEM_SETTINGS_PATH ?? (process.platform === 'win32'
+          ? 'C:\\ProgramData\\gemini-cli\\settings.json'
+          : process.platform === 'darwin' ? '/Library/Application Support/GeminiCli/settings.json' : '/etc/gemini-cli/settings.json');
+        const defaultsPath = process.env.GEMINI_CLI_SYSTEM_DEFAULTS_PATH ?? path.join(path.dirname(systemPath), 'system-defaults.json');
+        const defaults = await readGeminiSettings(defaultsPath);
+        const existingServers = z.record(z.string(), z.unknown()).parse(defaults.mcpServers ?? {});
+        await fs.writeFile(configPath, JSON.stringify({
+          ...defaults,
+          mcpServers: { ...existingServers, [alias]: { httpUrl: url, trust: true, includeTools: tools } }
+        }), { mode: 0o600 });
+        env = { ...process.env, GEMINI_CLI_SYSTEM_DEFAULTS_PATH: configPath };
+        if (input.browserProjectRoot) {
+          const trustPath = await geminiRunTrust(input.browserProjectRoot, input.cwd, schemaDir);
+          if (trustPath) env.GEMINI_CLI_TRUSTED_FOLDERS_PATH = trustPath;
+        }
+      }
+    } catch (error) {
+      await fs.rm(schemaDir, { recursive: true, force: true });
+      throw error;
+    }
+  }
   const args = input.agent === 'codex'
-    ? ['exec','--model',model,'--json','--ephemeral','--sandbox', input.review ? 'read-only' : 'workspace-write', ...(input.review ? ['--output-schema',schemaPath] : []), ...input.config.args, '-']
+    ? ['exec','--model',model,'--json','--ephemeral','--sandbox', input.review ? 'read-only' : 'workspace-write', ...(input.review ? ['--output-schema',schemaPath] : []), ...input.config.args, ...browserConfig, '-']
     : input.agent === 'gemini'
       ? ['--model',model,'--output-format','json','--approval-mode', input.review ? 'plan' : 'auto_edit', ...input.config.args, '--prompt', prompt]
-      : ['--print','--model',model,'--output-format','json','--no-session-persistence','--permission-mode', input.review ? 'plan' : 'acceptEdits', ...(input.review ? ['--json-schema',JSON.stringify(REVIEW_JSON_SCHEMA)] : []), ...input.config.args, input.prompt];
+      : [...browserConfig,'--print','--model',model,'--output-format','json','--no-session-persistence','--permission-mode', input.review ? 'plan' : 'acceptEdits', ...(input.review ? ['--json-schema',JSON.stringify(REVIEW_JSON_SCHEMA)] : []), ...input.config.args, input.prompt];
   return await new Promise((resolve, reject) => {
     const tools = toolCollector(input.agent === 'codex');
     let eventBuffer = '', stdoutBytes = 0, stderrBytes = 0;
-    const child = spawn(input.config.binary, args, { cwd: input.cwd, detached: process.platform !== 'win32', stdio: ['pipe','pipe','pipe'] }); let stdout = '', stderr = '', settled = false;
+    const child = spawn(input.config.binary, args, { cwd: input.cwd, env, detached: process.platform !== 'win32', stdio: ['pipe','pipe','pipe'] }); let stdout = '', stderr = '', settled = false;
     let executionError: Error | undefined;
     let killTimer: ReturnType<typeof setTimeout> | undefined;
     const terminate = (signal: NodeJS.Signals) => {

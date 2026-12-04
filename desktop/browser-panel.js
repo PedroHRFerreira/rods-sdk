@@ -101,6 +101,18 @@
   pageStatus.setAttribute('role', 'status');
   surface.append(pageStatus);
   panel.append(header, tabs, toolbar, error, surface);
+  const agentAccess = element('input');
+  agentAccess.type = 'checkbox';
+  const agentOptions = element('label', '', 'browser-agent-options');
+  const agentStatus = element('span', '', 'muted');
+  agentStatus.setAttribute('role', 'status');
+  agentOptions.append(agentAccess, document.createTextNode('Disponível ao agente'), agentStatus);
+  toolbar.after(agentOptions);
+  agentAccess.addEventListener('change', () => {
+    const id = current?.browserSelection;
+    const allowed = agentAccess.checked;
+    if (id) void action((root) => window.flow.browserShare(root, id, allowed)).then(() => render(current));
+  });
 
   const dialog = element('dialog', '', 'browser-add-dialog');
   dialog.setAttribute('aria-labelledby', 'browser-dialog-title');
@@ -220,6 +232,11 @@
       setError(error, '');
       if (dialog.open) dialog.close();
     }
+    const activity = snapshot.browserAgentActivity;
+    if (activity?.root === snapshot.root && activity.nonce !== current?.browserAgentActivity?.nonce) {
+      if (!visible || snapshot.browserSelection !== current?.browserSelection) boundsKey = undefined;
+      visible = true;
+    }
     current = snapshot;
     const selected = snapshot.tabs?.find(({ id }) => id === snapshot.browserSelection);
     const navigation = snapshot.browserNavigation?.id === selected?.id ? snapshot.browserNavigation : undefined;
@@ -233,6 +250,10 @@
     back.disabled = !navigation?.canGoBack;
     forward.disabled = !navigation?.canGoForward;
     reload.disabled = external.disabled = !selected;
+    agentOptions.hidden = !selected;
+    agentAccess.checked = selected?.agentAccess === true;
+    agentStatus.textContent = activity?.root === snapshot.root && activity.id === selected?.id
+      ? `${activity.operation} com o agente…` : '';
     pageStatus.textContent = navigation?.error
       || (!selected ? 'Adicione uma aba ou selecione uma das abas salvas.' : 'Carregando página…');
     pageStatus.hidden = Boolean(selected && navigation && !navigation.loading && !navigation.error);
@@ -247,10 +268,13 @@
       frame = undefined;
       const selection = current?.browserSelection;
       const root = current?.root;
-      if (!root || !selection) return;
+      if (!root || !selection) {
+        boundsKey = undefined;
+        return;
+      }
       const activeError = current.browserNavigation?.id === selection && current.browserNavigation?.error;
-      const popup = document.querySelector('dialog[open]');
-      const rect = !panel.hidden && !popup && !activeError ? surface.getBoundingClientRect() : null;
+      const covered = document.querySelector('dialog[open], .app-shell[data-resizing]');
+      const rect = !panel.hidden && !covered && !activeError ? surface.getBoundingClientRect() : null;
       const dimensions = rect
         ? { x: Math.ceil(rect.left), y: Math.ceil(rect.top), width: Math.max(0, Math.floor(rect.right) - Math.ceil(rect.left)), height: Math.max(0, Math.floor(rect.bottom) - Math.ceil(rect.top)) }
         : { x: 0, y: 0, width: 0, height: 0 };
@@ -278,6 +302,7 @@
   size.observe(surface);
   size.observe(document.body);
   window.addEventListener('resize', scheduleBounds);
+  window.addEventListener('flow:panel-resize', scheduleBounds);
   const dialogs = new MutationObserver((changes) => {
     if (changes.some((change) => change.target instanceof HTMLDialogElement)) scheduleBounds();
   });

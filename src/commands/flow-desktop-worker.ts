@@ -6,7 +6,7 @@ type WorkerRequest = {
   root: string;
   workspace: string;
 } & (
-  { graph: unknown; resume?: DesktopFlowCheckpoint } |
+  { graph: unknown; resume?: DesktopFlowCheckpoint; browserMcpUrl?: string } |
   { resume?: FlowCheckpoint; priorPatches?: Array<{ path: string; head: string }> }
 );
 
